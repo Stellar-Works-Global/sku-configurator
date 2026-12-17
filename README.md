@@ -2,9 +2,10 @@
 
 Internal tool for building and checking Stellar Works product SKUs.
 
-The live site is open (no password), so people and Claude can use it directly. It is kept
-out of search results with a `noindex` tag. The product, material and wood data is in
-`index.html` as plain JSON (`PRODUCT_ROWS`, `MATERIAL_ROWS`, `WOOD_ROWS`, `RETIRED_ROWS`).
+The live site is open (no password). It is kept out of search results with a `noindex` tag.
+The configurator needs a browser that runs JavaScript, so `sku-reference.md` gives the same
+products, woods, materials and SKU rules as plain text for AI assistants and other tools, and
+`llms.txt` points to it.
 
 ## Updating the site
 
@@ -21,7 +22,14 @@ out of search results with a `noindex` tag. The product, material and wood data 
    node build.mjs --open "../SKU Configurator.html" index.html
    ```
 
-3. Commit and push `index.html`; GitHub Pages redeploys in about a minute.
+3. Regenerate the plain-text SKU reference and `llms.txt` (for AI assistants and other tools that
+   can't run the page's JavaScript; the page links to it):
+
+   ```bash
+   node gen-reference.js src/template.html src/data.js . "<Master SKU List saved date>"
+   ```
+
+4. Commit and push `index.html`, `sku-reference.md` and `llms.txt`; GitHub Pages redeploys in about a minute.
 
 To put a password back, build with `SITE_PASSWORD='the-password' node build.mjs "../SKU Configurator.html" index.html`
 instead. That encrypts the whole page and needs `gate-assets.html` next to `build.mjs`.

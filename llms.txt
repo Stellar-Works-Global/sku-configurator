@@ -1,0 +1,8 @@
+# Stellar Works SKU Configurator
+
+> Internal Stellar Works tool for building and checking furniture product SKUs (base SKU, wood finish, upholstery/stone/leather code).
+
+The interactive configurator at https://stellar-works-global.github.io/sku-configurator/ needs a browser that runs JavaScript. To build or check a SKU from text,
+read the plain-text reference, which has every product's base SKU and pattern, the allowed woods and materials, and the rules:
+
+- [SKU reference](https://stellar-works-global.github.io/sku-configurator/sku-reference.md): how SKUs are built, special cases, wood finishes, material sets, all materials with grades, all products with their SKU pattern, retired materials.
