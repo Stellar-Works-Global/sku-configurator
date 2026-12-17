@@ -3,6 +3,9 @@
 > Internal Stellar Works tool for building and checking furniture product SKUs (base SKU, wood finish, upholstery/stone/leather code).
 
 The interactive configurator at https://stellar-works-global.github.io/sku-configurator/ needs a browser that runs JavaScript. To build or check a SKU from text,
-read the plain-text reference, which has every product's base SKU and pattern, the allowed woods and materials, and the rules:
+start with the plain-text reference. Its main page has the rules and links to the product and material pages:
 
-- [SKU reference](https://stellar-works-global.github.io/sku-configurator/sku-reference.md): how SKUs are built, special cases, wood finishes, material sets, all materials with grades, all products with their SKU pattern, retired materials.
+- [SKU reference](https://stellar-works-global.github.io/sku-configurator/sku-reference.md): how SKUs are built, special cases, wood finishes, material sets, and links to the pages below.
+- [Materials](https://stellar-works-global.github.io/sku-configurator/sku-materials.md): all 229 materials with code, name, type, grade, price grade, collection restriction and material sets; plus retired materials
+- [Products 1 of 2: Alva to Risom](https://stellar-works-global.github.io/sku-configurator/sku-products-1.md): 241 products, collections Alva to Risom: base SKU, SKU pattern, allowed woods, material set, number of valid SKUs, price list note
+- [Products 2 of 2: Seiton to Ynez](https://stellar-works-global.github.io/sku-configurator/sku-products-2.md): 116 products, collections Seiton to Ynez: base SKU, SKU pattern, allowed woods, material set, number of valid SKUs, price list note
