@@ -1,17 +1,21 @@
-// Builds the password-protected GitHub Pages site for the SKU Configurator.
-// The whole app is encrypted (AES-256-GCM, key from PBKDF2-SHA256), so the public
-// repo only ever holds ciphertext.
+// Builds the GitHub Pages site for the SKU Configurator.
 //
-// Usage:  SITE_PASSWORD='your-password' node build.mjs "../SKU Configurator.html" index.html
+// Open (no password; the site is the app itself, readable by people and by Claude):
+//   node build.mjs --open "../SKU Configurator.html" index.html
+// Password-protected (the whole app is encrypted with AES-256-GCM, key from
+// PBKDF2-SHA256, so the public repo only holds ciphertext):
+//   SITE_PASSWORD='your-password' node build.mjs "../SKU Configurator.html" index.html
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webcrypto as crypto } from "node:crypto";
 
-const [, , src, out] = process.argv;
+const args = process.argv.slice(2);
+const open = args[0] === "--open";
+const [src, out] = open ? args.slice(1) : args;
 const password = process.env.SITE_PASSWORD;
-if (!src || !out || !password) {
-  console.error('Usage: SITE_PASSWORD="..." node build.mjs <app.html> <out/index.html>');
+if (!src || !out || (!open && !password)) {
+  console.error('Usage: node build.mjs --open <app.html> <out/index.html>\n   or: SITE_PASSWORD="..." node build.mjs <app.html> <out/index.html>');
   process.exit(1);
 }
 
@@ -25,6 +29,15 @@ const STANDALONE_HEAD = `<!doctype html>
 
 let app = readFileSync(src, "utf8").replace(/^<meta charset="utf-8">\s*/, "");
 app = STANDALONE_HEAD + app;
+
+if (open) {
+  // Kept out of search results; anyone with the link, Claude included, can still open it
+  const page = app.replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"');
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, page);
+  console.log(`Wrote ${out} (${(page.length / 1024).toFixed(0)} KB, no password)`);
+  process.exit(0);
+}
 
 const enc = new TextEncoder();
 const salt = crypto.getRandomValues(new Uint8Array(16));
