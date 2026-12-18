@@ -2,17 +2,30 @@
 
 Internal tool for building and checking Stellar Works product SKUs.
 
-The live site is open (no password). It is kept out of search results with a `noindex` tag.
+The live site is open (no password): https://stellar-works-global.github.io/sku-configurator/
+Its HTML pages carry a `noindex` tag to keep them out of search results. The data files (JSON, CSV,
+Markdown, `llms.txt`) can't carry that tag, and the GitHub repository is public, so they rely on not being
+linked from public pages.
+
 The configurator needs a browser that runs JavaScript, so every build also writes the same data for
-readers that can't run it (AI assistants, Claude in Excel, other tools), all linked from `index.html`
-in plain HTML:
+readers that can't run it (AI assistants, Claude in Excel, other tools). `index.html` links to these in plain
+HTML, with the site address written out as text; the reference's sub-pages are linked from `sku-reference.md`:
 
 - `sku-codes.html`: every table as plain HTML with no JavaScript, how a SKU is built, worked examples
 - `sku-data.json`: products, materials, woods, retired materials, plus a `rules` object
 - `products.csv`, `materials.csv`, `material-sets.csv`, `woods.csv`, `retired.csv`
-- `sku-reference.md`, `sku-materials.md`, `sku-products-*.md`: plain-text reference, each page under
-  about 28,000 characters so a page reader returns it whole
+- `sku-reference.md`, `sku-materials.md`, `sku-products-*.md`: plain-text reference in short pages
 - `llms.txt`: an index of all of the above
+
+Page readers such as Claude's return only about 40,000 characters of a file verbatim and summarize the rest,
+and those summaries can be wrong. `sku-codes.html` (about 85,000 characters as text) and `sku-data.json`
+(about 210,000) are complete but too long for that, so both say at the top which shorter files to read
+instead. The generator fails the build if any of those shorter files (`sku-reference.md`, `sku-materials.md`,
+`sku-products-*.md`, `woods.csv`, `materials.csv`, `material-sets.csv`, `retired.csv`) grows past 30,000
+characters.
+
+All rule text in these files (which products use which material set, the special cases, the worked examples)
+is generated from `src/data.js` and the configurator's own SKU engine, so it changes with the data.
 
 ## Updating the site
 
@@ -20,22 +33,39 @@ in plain HTML:
    fonts and logos:
 
    ```bash
-   python3 assemble.py src/template.html src/data.js src/brand-style.html "../SKU Configurator.html" gate-assets.html
+   python3 -I assemble.py src/template.html src/data.js src/brand-style.html "../SKU Configurator.html" gate-assets.html
    ```
 
-2. Build the site. This writes `index.html` and, from `src/data.js` through `gen-reference.js`,
-   every file listed above, so they never drift from the configurator:
+2. Build the site:
 
    ```bash
    node build.mjs --open "../SKU Configurator.html" index.html
    ```
 
-3. Commit and push `index.html`, `llms.txt`, `sku-codes.html`, `sku-data.json`, the CSVs and every
-   `sku-*.md` (remove any `sku-products-*.md` the generator no longer writes); GitHub Pages redeploys
-   in about a minute.
+   This first writes every data file listed above from `src/data.js` (through `gen-reference.js`), then
+   `index.html`. It stops without writing anything if the app file wasn't assembled from the current `src/`,
+   or if any worked example or file check fails.
 
-To put a password back, build with `SITE_PASSWORD='the-password' node build.mjs "../SKU Configurator.html" index.html`
-instead. That encrypts the whole page and needs `gate-assets.html` next to `build.mjs`.
+3. Publish from a clone of the repository (`gh repo clone Stellar-Works-Global/sku-configurator`):
+   copy in `index.html`, `llms.txt`, `sku-codes.html`, `sku-data.json`, the five CSVs, every `sku-*.md`,
+   `README.md`, `build.mjs`, `gen-reference.js` and `verify-site.py`; delete any `sku-products-*.md` the
+   generator no longer writes; then commit and push. GitHub Pages redeploys in about a minute. (`src/`,
+   `assemble.py` and the brand files stay in this OneDrive folder.)
+
+4. Check the deploy:
+
+   ```bash
+   python3 -I verify-site.py https://stellar-works-global.github.io/sku-configurator <Master SKU List sheet as TSV>
+   ```
+
+   It curls `sku-codes.html`, the JSON and the CSVs (with a new cache-busting query each run), confirms
+   the codes and worked examples are in the raw HTML and the plain links are on `index.html`, and rebuilds
+   every SKU from the JSON alone and from the CSVs alone against the Master SKU List.
+
+To put a password back, delete the data files above from this folder and from the repository first
+(`build.mjs` refuses to build a password page while they are next to it, since they would expose the data),
+then build with `SITE_PASSWORD='the-password' node build.mjs "../SKU Configurator.html" index.html`.
+That encrypts the whole page and needs `gate-assets.html` next to `build.mjs`.
 
 ## Brand
 

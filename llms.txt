@@ -15,6 +15,6 @@ The same data in other formats:
 - [sku-data.json](https://stellar-works-global.github.io/sku-configurator/sku-data.json): products, materials, woods and retired materials plus a rules object explaining how a SKU is assembled
 - [products.csv](https://stellar-works-global.github.io/sku-configurator/products.csv): one row per product: base SKU, SKU pattern, allowed woods, material set, seat-bottom options, valid SKU count
 - [materials.csv](https://stellar-works-global.github.io/sku-configurator/materials.csv): one row per material: code, name, type, grade, price grade, collection restriction, material sets
-- [material-sets.csv](https://stellar-works-global.github.io/sku-configurator/material-sets.csv): one row per material set and code
+- [material-sets.csv](https://stellar-works-global.github.io/sku-configurator/material-sets.csv): one row per material set and code, with the material name
 - [woods.csv](https://stellar-works-global.github.io/sku-configurator/woods.csv): wood codes and names
 - [retired.csv](https://stellar-works-global.github.io/sku-configurator/retired.csv): retired material codes

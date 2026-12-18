@@ -6,7 +6,7 @@
 // Password-protected (the whole app is encrypted with AES-256-GCM, key from
 // PBKDF2-SHA256, so the public repo only holds ciphertext):
 //   SITE_PASSWORD='your-password' node build.mjs "../SKU Configurator.html" index.html
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webcrypto as crypto } from "node:crypto";
@@ -29,21 +29,40 @@ const STANDALONE_HEAD = `<!doctype html>
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 `;
 
+const here = dirname(fileURLToPath(import.meta.url));
 let app = readFileSync(src, "utf8").replace(/^<meta charset="utf-8">\s*/, "");
-app = STANDALONE_HEAD + app;
+
+// Public text versions of the data that the open build writes next to index.html
+const DATA_FILES = ["sku-data.json", "sku-codes.html", "products.csv", "materials.csv", "material-sets.csv", "woods.csv", "retired.csv", "sku-reference.md", "sku-materials.md", "llms.txt"];
 
 if (open) {
-  // Kept out of search results; anyone with the link, Claude included, can still open it
-  const page = app.replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"');
+  // The data files are generated from src/, so the app must have been assembled from the same src/ (assemble.py
+  // inlines src/data.js and the template's engine verbatim). Otherwise the page and the data files would disagree.
+  const data = readFileSync(join(here, "src/data.js"), "utf8");
+  const template = readFileSync(join(here, "src/template.html"), "utf8");
+  const engine = template.slice(template.indexOf("// ===== ENGINE START"), template.indexOf("// ===== ENGINE END"));
+  if (!app.includes(data) || !engine || !app.includes(engine)) {
+    console.error(`${src} was not assembled from the current src/data.js and src/template.html. Run assemble.py first.`);
+    process.exit(1);
+  }
+  // Text versions of the same data for readers that can't run JavaScript: sku-data.json, CSVs, sku-codes.html,
+  // the sku-*.md reference and llms.txt, all next to index.html. Written first: if this fails, index.html is untouched.
   mkdirSync(dirname(out), { recursive: true });
+  execFileSync(process.execPath, [join(here, "gen-reference.js"), join(here, "src/template.html"), join(here, "src/data.js"), dirname(out)], { stdio: "inherit" });
+  // Kept out of search results; anyone with the link, Claude included, can still open it
+  const page = (STANDALONE_HEAD + app).replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"');
   writeFileSync(out, page);
   console.log(`Wrote ${out} (${(page.length / 1024).toFixed(0)} KB, no password)`);
-  // Text versions of the same data for readers that can't run JavaScript: sku-data.json, CSVs,
-  // sku-codes.html, the sku-*.md reference and llms.txt, all next to index.html
-  const here = dirname(fileURLToPath(import.meta.url));
-  execFileSync(process.execPath, [join(here, "gen-reference.js"), join(here, "src/template.html"), join(here, "src/data.js"), dirname(out)], { stdio: "inherit" });
   process.exit(0);
 }
+
+// A password is pointless while the same data sits next to the page in plain text
+const exposed = (existsSync(dirname(out)) ? readdirSync(dirname(out)) : []).filter(f => DATA_FILES.includes(f) || /^sku-products-\d+\.md$/.test(f));
+if (exposed.length) {
+  console.error(`Not building a password page: these public data files are next to ${out}: ${exposed.join(", ")}.\nDelete them (and from the repo) first, or the data stays readable without the password.`);
+  process.exit(1);
+}
+app = STANDALONE_HEAD + app;
 
 const enc = new TextEncoder();
 const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -56,7 +75,7 @@ const key = await crypto.subtle.deriveKey(
 const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(app)));
 const b64 = u8 => Buffer.from(u8).toString("base64");
 // Brand fonts + primary logo for the password page (written by assemble.py)
-const assets = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "gate-assets.html"), "utf8");
+const assets = readFileSync(join(here, "gate-assets.html"), "utf8");
 const logo = assets.match(/<!--LOGO-->([\s\S]*?)<!--\/LOGO-->/)[1];
 const gateHead = assets.replace(/<!--LOGO-->[\s\S]*?<!--\/LOGO-->/, "").trim();
 

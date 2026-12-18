@@ -1,4 +1,4 @@
-collection,product,base_sku,template_type,sku_pattern,allowed_woods,material_set,seat_bottom_options,ends_in_001,fixed_finish,valid_skus,stone_has_wood,material_filter,wood_filter,price_list_note
+collection,product,base_sku,template_type,sku_pattern,allowed_woods,material_set,seat_bottom_options,ends_in_001,standard_finish_not_in_sku,valid_sku_count,stone_has_wood,material_filter,wood_filter,price_list_note
 Alva,Alva Lounge Chair,BR-S111,WOOD_UPHOLSTERY,BR-S111.{WOOD}.{MATERIAL},WN;WS;ON;OBL;OB;OG;OD,UPH,,FALSE,,1428,FALSE,,,
 Alva,Alva Ottoman,BR-S510,WOOD_UPHOLSTERY,BR-S510.{WOOD}.{MATERIAL},WN;WS;ON;OBL;OB;OG;OD,UPH,,FALSE,,1428,FALSE,,,
 Alva,Alva Sofa,BR-S421,WOOD_UPHOLSTERY,BR-S421.{WOOD}.{MATERIAL},WN;WS;ON;OBL;OB;OG;OD,UPH,,FALSE,,1428,FALSE,,,
