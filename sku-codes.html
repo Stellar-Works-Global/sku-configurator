@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Stellar Works SKU codes</title>
+<style>
+  body{margin:0 auto;max-width:1240px;padding:24px 16px 64px;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#202020;background:#f8f8f5}
+  h1{font-size:28px;margin:0 0 8px}h2{font-size:20px;margin:36px 0 10px;border-bottom:1px solid #ccc;padding-bottom:4px}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}th,td{border:1px solid #d6d6cf;padding:4px 6px;text-align:left;vertical-align:top}
+  th{background:#ecece6}code{font-family:ui-monospace,Menlo,Consolas,monospace}a{color:#5c6828}
+  .wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>Stellar Works SKU codes</h1>
+<p>Every product, wood, material and SKU rule behind the <a href="https://stellar-works-global.github.io/sku-configurator/">SKU Configurator</a>, as plain HTML with no JavaScript.
+Generated from Master SKU List.xlsx (saved Dec 7 2026): 357 products, 229 materials, 7 woods, 236,714 valid SKUs.</p>
+<p>The same data as files: <a href="https://stellar-works-global.github.io/sku-configurator/sku-data.json">sku-data.json</a>, <a href="https://stellar-works-global.github.io/sku-configurator/products.csv">products.csv</a>, <a href="https://stellar-works-global.github.io/sku-configurator/materials.csv">materials.csv</a>, <a href="https://stellar-works-global.github.io/sku-configurator/material-sets.csv">material-sets.csv</a>, <a href="https://stellar-works-global.github.io/sku-configurator/woods.csv">woods.csv</a>, <a href="https://stellar-works-global.github.io/sku-configurator/retired.csv">retired.csv</a>; plain-text reference: <a href="https://stellar-works-global.github.io/sku-configurator/sku-reference.md">sku-reference.md</a>.</p>
+
+<h2 id="how">How a SKU is built</h2>
+<p>A SKU is up to three segments joined by "." : <code>BASE[.WOOD][.MATERIAL]</code>, or <code>BASE[.WOOD].001</code>.</p>
+<ol>
+<li>Find the product (products table) and use its sku_pattern; it is authoritative for that product.</li>
+<li>BASE: the product&#39;s base_sku. For Journey only, replace the text after the last &#39;-&#39; with the chosen seat-bottom code: JN-S210-CV + CV3 -&gt; JN-S210-CV3.</li>
+<li>WOOD: required when allowed_woods is not empty; use one of those codes (woods table). No wood segment otherwise.</li>
+<li>MATERIAL: required when material_set is not empty; use a code from that set (rules.material_sets). No material segment otherwise.</li>
+<li>If ends_in_001 is true, the SKU ends in .001 instead of a material code.</li>
+<li>Join the segments with &#39;.&#39;. Codes are upper case. Nothing else is ever added.</li>
+</ol>
+<p>By template type:</p>
+<ul>
+<li><strong>WOOD_UPHOLSTERY</strong> (159 products): BASE.WOOD.MATERIAL. Wood from the product&#39;s allowed woods; material from its material set (standard upholstery UPH unless the product names a filter). Journey products also replace the end of the base SKU with a seat-bottom code (CV1-3 or LE1-3). Example pattern: <code>BR-S111 → BR-S111.{WOOD}.{MATERIAL}</code></li>
+<li><strong>WOOD</strong> (135 products): BASE.WOOD.001, a wood-only piece. Exception: when the product&#39;s material set is saddle leather (Freja leather, Wohlert Triangle) or paper cord (Freja paper cord, Wohlert Church Chair), the colour code replaces .001: BASE.WOOD.MATERIAL. Valet saddle-leather pieces stay .001 (one standard leather, not coded). Example pattern: <code>AD-T410-WA → AD-T410-WA.{WOOD}.001</code></li>
+<li><strong>UPHOLSTERY</strong> (52 products): BASE.MATERIAL. No wood segment; material from the product&#39;s material set. Example pattern: <code>AR-S110 → AR-S110.{MATERIAL}</code></li>
+<li><strong>STONE</strong> (8 products): BASE.STONE, or BASE.WOOD.STONE when the product also takes wood (stone_has_wood). Bund side tables use Bund-only stone (BM.001, VM.001); Atelier side tables are travertine only (TRAV). Example pattern: <code>AR-T210 → AR-T210.{WOOD}.{MATERIAL}</code></li>
+<li><strong>WOOD_SINGLE</strong> (1 products): BASE.WOOD.MATERIAL with the material limited by the product&#39;s filter (e.g. the Laval Writing Desk is leather only). Example pattern: <code>LA-T721 → LA-T721.{WOOD}.{MATERIAL}</code></li>
+<li><strong>MISC</strong> (2 products): BASE.001. No wood and no material segment (Valet Lounge Chair: its standard saddle leather is not coded). Example pattern: <code>DS-S400-A1 → DS-S400-A1.001</code></li>
+</ul>
+<p>Special cases:</p>
+<ul>
+<li>COM (customer&#39;s own material, also used for COL/customer&#39;s own leather): material code CO. The SKU stays .CO until the factory makes the material; keep the customer&#39;s fabric name or reference separately.</li>
+<li>Journey: seat bottom (canvas CV1-3 or saddle leather LE1-3) replaces the end of the base SKU; the last segment is the seat cushion from the UPH set.</li>
+<li>Valet saddle-leather pieces come in one standard leather (Saddle Leather Brown), not coded: they end in .001. Valet Club Chair and Valet Sofa take normal upholstery.</li>
+<li>Price list notes such as &#39;Oak pricing upon request&#39; describe options quoted on request only: they have no SKU.</li>
+<li>Collection-only materials (collection_only column) are offered only on that collection, e.g. QT&#39;s Swallow Grid CF7029.</li>
+<li>Materials with no grade (e.g. AF1000-AF1063, &#39;Fabric 113&#39;-&#39;Fabric 176&#39;) are in the Master SKU List without a grade or price grade yet; they still have valid SKUs.</li>
+</ul>
+<p>Checking a SKU: Match the start of the SKU to a base_sku (or a Journey base plus seat code), then check each remaining segment against that product&#39;s sku_pattern, allowed_woods and material_set. Codes BM.001 and VM.001 contain a dot themselves and are one material code. A retired code (retired table) is not valid.</p>
+
+<h2 id="examples">Worked examples</h2>
+<p>Each one is built with the configurator's own rules and is on the Master SKU List.</p>
+<div class="wrap"><table>
+<thead><tr><th>Request</th><th>Product</th><th>Pattern</th><th>How it is built</th><th>Full SKU</th></tr></thead>
+<tbody>
+<tr><td>SE-C110-H, Onyx Oak</td><td>Seiton Cabinet High (SE-C110-H)</td><td>SE-C110-H.{WOOD}.001</td><td>base SE-C110-H (Seiton Cabinet High, WOOD); wood OB = Onyx Oak; ends in .001 (no material segment)</td><td>SE-C110-H.OB.001</td></tr>
+<tr><td>FN-S211, Natural Walnut, Leather B, York 7024</td><td>Frank Dining Chair (FN-S211)</td><td>FN-S211.{WOOD}.{MATERIAL}</td><td>base FN-S211 (Frank Dining Chair, WOOD_UPHOLSTERY); wood WN = Natural Walnut; material BL2033 = York Creek 7024, Leather, grade B</td><td>FN-S211.WN.BL2033</td></tr>
+<tr><td>YN-S510, COM/COL</td><td>Ynez Ottoman (YN-S510)</td><td>YN-S510.{MATERIAL}</td><td>base YN-S510 (Ynez Ottoman, UPHOLSTERY); no wood segment (this product takes no wood); material CO = COM (customer&#39;s own material)</td><td>YN-S510.CO</td></tr>
+<tr><td>BU-T110-560, White Marble (Volakas)</td><td>Bund Side Table Large (BU-T110-560)</td><td>BU-T110-560.{MATERIAL}</td><td>base BU-T110-560 (Bund Side Table Large, STONE); no wood segment (this product takes no wood); material VM.001 = White Volakas Marble, Stone, grade A</td><td>BU-T110-560.VM.001</td></tr>
+<tr><td>TA-S440, Fabric A, Cifrado 0121 (no wood option)</td><td>Taylor Sofa Curved (TA-S440)</td><td>TA-S440.{MATERIAL}</td><td>base TA-S440 (Taylor Sofa Curved, UPHOLSTERY); no wood segment (this product takes no wood); material PF5067 = Cifrado 0121, Fabric, grade A+, priced at grade A</td><td>TA-S440.PF5067</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li>SE-C110-H, Onyx Oak: <code>SE-C110-H.OB.001</code></li>
+<li>FN-S211, Natural Walnut, Leather B, York 7024: <code>FN-S211.WN.BL2033</code></li>
+<li>YN-S510, COM/COL: <code>YN-S510.CO</code></li>
+<li>BU-T110-560, White Marble (Volakas): <code>BU-T110-560.VM.001</code></li>
+<li>TA-S440, Fabric A, Cifrado 0121 (no wood option): <code>TA-S440.PF5067</code></li>
+</ul>
+
+<h2 id="woods">Wood codes</h2>
+<table>
+<thead><tr><th>Code</th><th>Name</th><th>Price lookup</th></tr></thead>
+<tbody>
+<tr><td>WN</td><td>Natural Walnut</td><td>W</td></tr>
+<tr><td>WS</td><td>Soap Finished Walnut</td><td>W</td></tr>
+<tr><td>ON</td><td>Natural Oak</td><td>O</td></tr>
+<tr><td>OBL</td><td>Black Oak</td><td>O</td></tr>
+<tr><td>OB</td><td>Onyx Oak</td><td>O</td></tr>
+<tr><td>OG</td><td>Grey Oak</td><td>O</td></tr>
+<tr><td>OD</td><td>Dark Brown Oak</td><td>O</td></tr>
+</tbody>
+</table>
+
+<h2 id="material-sets">Material sets</h2>
+<p>A product's material set says which material codes it can take.</p>
+<div class="wrap"><table>
+<thead><tr><th>Set</th><th>What it contains</th><th>Codes</th></tr></thead>
+<tbody>
+<tr><td>UPH</td><td>Standard upholstery: every fabric and leather without a collection restriction, plus COM (CO)</td><td>204 codes: CF7099, CF7102, CF7100, CF7101, CL3010, CL3012, CL3013, CL3014, AF5080, AF5081, AF5082, AF5083, CF7054, CF7038, CF7053, PF5067, PF5086, PF5087, CO, BL2003, BL2002, BL2001, BL2004, AF5002, AF5003, AF5061, CF7021, CF7022, CF7024, CF7023, CF7095, CF7097, CF7096, CF7098, CF7077, CF7074, CF7075, CF7073, CF7078, CF7076, PF5088, PF5091, PF5089, PF5090, BF6066, BF6041, BF6046, BF6043, BF6042, BF6054, BF6005, BF6007, BF6112, BF6106, CF7004, CF7006, CF7003, CF7005, CF7007, CF7008, CF7009, CF7010, BF6121, BF6016, BF6015, BF6113, BL2007, BL2006, BL2005, BL2008, CF7103, CF7106, CF7105, CF7104, BF6088, BF6089, BF6090, BF6091, AL1001, AL1004, AL1002, AL1003, AF5076, AF5077, AF5078, AF5079, PL8001, PL8002, PL8003, PL8004, PL8005, PL8006, BF6128, BF6129, BF6131, BF6130, BF6020, BF6110, BF6023, BF6060, CF7011, CF7012, CF7013, CF7014, AF5069, AF5070, AF5068, AF5071, AF5010, AF5011, AF5012, AF5013, BF6103, BF6134, BF6099, BF6132, BF6102, BF6116, AL1013, AL1011, AL1012, AL1010, CF7108, CF7109, CF7110, CF7111, CF7112, CF7107, CF7058, CF7079, CF7081, CF7080, AF5075, AF5074, AF5072, AF5073, BL2032, BL2033, BL2034, BL2031, AF1000, AF1001, AF1002, AF1003, AF1004, AF1005, AF1006, AF1007, AF1008, AF1009, AF1010, AF1011, AF1012, AF1013, AF1014, AF1015, AF1016, AF1017, AF1018, AF1019, AF1020, AF1021, AF1022, AF1023, AF1024, AF1025, AF1026, AF1027, AF1028, AF1029, AF1030, AF1031, AF1032, AF1033, AF1034, AF1035, AF1036, AF1037, AF1038, AF1039, AF1040, AF1041, AF1042, AF1043, AF1044, AF1045, AF1046, AF1047, AF1048, AF1049, AF1050, AF1051, AF1052, AF1053, AF1054, AF1055, AF1056, AF1057, AF1058, AF1059, AF1060, AF1061, AF1062, AF1063</td></tr>
+<tr><td>STONE</td><td>Standard stone (marbles; not travertine, not collection-only stone)</td><td>9 codes: AM1006, BM1002, AM1003, BM1001, BM1003, AM1005, AM1001, AM1004, AM1002</td></tr>
+<tr><td>FAB</td><td>Fabrics only, plus COM (CO)</td><td>174 codes: CF7099, CF7102, CF7100, CF7101, AF5080, AF5081, AF5082, AF5083, CF7054, CF7038, CF7053, PF5067, PF5086, PF5087, CO, AF5002, AF5003, AF5061, CF7021, CF7022, CF7024, CF7023, CF7095, CF7097, CF7096, CF7098, CF7077, CF7074, CF7075, CF7073, CF7078, CF7076, PF5088, PF5091, PF5089, PF5090, BF6066, BF6041, BF6046, BF6043, BF6042, BF6054, BF6005, BF6007, BF6112, BF6106, CF7004, CF7006, CF7003, CF7005, CF7007, CF7008, CF7009, CF7010, BF6121, BF6016, BF6015, BF6113, CF7103, CF7106, CF7105, CF7104, BF6088, BF6089, BF6090, BF6091, AF5076, AF5077, AF5078, AF5079, BF6128, BF6129, BF6131, BF6130, BF6020, BF6110, BF6023, BF6060, CF7011, CF7012, CF7013, CF7014, AF5069, AF5070, AF5068, AF5071, AF5010, AF5011, AF5012, AF5013, BF6103, BF6134, BF6099, BF6132, BF6102, BF6116, CF7108, CF7109, CF7110, CF7111, CF7112, CF7107, CF7058, CF7079, CF7081, CF7080, AF5075, AF5074, AF5072, AF5073, AF1000, AF1001, AF1002, AF1003, AF1004, AF1005, AF1006, AF1007, AF1008, AF1009, AF1010, AF1011, AF1012, AF1013, AF1014, AF1015, AF1016, AF1017, AF1018, AF1019, AF1020, AF1021, AF1022, AF1023, AF1024, AF1025, AF1026, AF1027, AF1028, AF1029, AF1030, AF1031, AF1032, AF1033, AF1034, AF1035, AF1036, AF1037, AF1038, AF1039, AF1040, AF1041, AF1042, AF1043, AF1044, AF1045, AF1046, AF1047, AF1048, AF1049, AF1050, AF1051, AF1052, AF1053, AF1054, AF1055, AF1056, AF1057, AF1058, AF1059, AF1060, AF1061, AF1062, AF1063</td></tr>
+<tr><td>TRAV</td><td>Travertine only</td><td>2 codes: TR002, TR001</td></tr>
+<tr><td>STONE-BUND</td><td>BUND-only stone</td><td>2 codes: BM.001, VM.001</td></tr>
+<tr><td>SADDLE</td><td>Saddle leather only</td><td>3 codes: SD4001, SD4003, SD4002</td></tr>
+<tr><td>CORD</td><td>Paper cord only</td><td>2 codes: PR002, PR001</td></tr>
+<tr><td>LEA</td><td>Leathers only, plus COM (CO)</td><td>31 codes: CL3010, CL3012, CL3013, CL3014, CO, BL2003, BL2002, BL2001, BL2004, BL2007, BL2006, BL2005, BL2008, AL1001, AL1004, AL1002, AL1003, PL8001, PL8002, PL8003, PL8004, PL8005, PL8006, AL1013, AL1011, AL1012, AL1010, BL2032, BL2033, BL2034, BL2031</td></tr>
+<tr><td>UPH+QT</td><td>Standard upholstery (UPH) plus the QT-only materials</td><td>205 codes: CF7099, CF7102, CF7100, CF7101, CL3010, CL3012, CL3013, CL3014, AF5080, AF5081, AF5082, AF5083, CF7054, CF7038, CF7053, PF5067, PF5086, PF5087, CO, BL2003, BL2002, BL2001, BL2004, AF5002, AF5003, AF5061, CF7021, CF7022, CF7024, CF7023, CF7095, CF7097, CF7096, CF7098, CF7077, CF7074, CF7075, CF7073, CF7078, CF7076, PF5088, PF5091, PF5089, PF5090, BF6066, BF6041, BF6046, BF6043, BF6042, BF6054, BF6005, BF6007, BF6112, BF6106, CF7004, CF7006, CF7003, CF7005, CF7007, CF7008, CF7009, CF7010, BF6121, BF6016, BF6015, BF6113, BL2007, BL2006, BL2005, BL2008, CF7103, CF7106, CF7105, CF7104, BF6088, BF6089, BF6090, BF6091, AL1001, AL1004, AL1002, AL1003, AF5076, AF5077, AF5078, AF5079, PL8001, PL8002, PL8003, PL8004, PL8005, PL8006, BF6128, BF6129, BF6131, BF6130, BF6020, BF6110, BF6023, BF6060, CF7011, CF7012, CF7013, CF7014, AF5069, AF5070, AF5068, AF5071, AF5010, AF5011, AF5012, AF5013, BF6103, BF6134, BF6099, BF6132, BF6102, BF6116, CF7029, AL1013, AL1011, AL1012, AL1010, CF7108, CF7109, CF7110, CF7111, CF7112, CF7107, CF7058, CF7079, CF7081, CF7080, AF5075, AF5074, AF5072, AF5073, BL2032, BL2033, BL2034, BL2031, AF1000, AF1001, AF1002, AF1003, AF1004, AF1005, AF1006, AF1007, AF1008, AF1009, AF1010, AF1011, AF1012, AF1013, AF1014, AF1015, AF1016, AF1017, AF1018, AF1019, AF1020, AF1021, AF1022, AF1023, AF1024, AF1025, AF1026, AF1027, AF1028, AF1029, AF1030, AF1031, AF1032, AF1033, AF1034, AF1035, AF1036, AF1037, AF1038, AF1039, AF1040, AF1041, AF1042, AF1043, AF1044, AF1045, AF1046, AF1047, AF1048, AF1049, AF1050, AF1051, AF1052, AF1053, AF1054, AF1055, AF1056, AF1057, AF1058, AF1059, AF1060, AF1061, AF1062, AF1063</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="materials">Materials</h2>
+<p>Grade is the material's grade (A+, A, B, C; PU = PU leather); price grade is the grade used for pricing. Blank grade = no grade yet.</p>
+<div class="wrap"><table>
+<thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Grade</th><th>Price grade</th><th>Only for collection</th><th>Material sets</th><th>Seat bottom for</th></tr></thead>
+<tbody>
+<tr><td>AM1006</td><td>Agira Marble</td><td>Stone</td><td>A</td><td>A</td><td></td><td>STONE</td><td></td></tr>
+<tr><td>CF7099</td><td>Autumn 0101</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7102</td><td>Autumn 0191</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7100</td><td>Autumn 0751</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7101</td><td>Autumn 0791</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CL3010</td><td>Bellagio 2 Black 7925</td><td>Leather</td><td>C</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>CL3012</td><td>Bellagio 2 Cream 8805</td><td>Leather</td><td>C</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>CL3013</td><td>Bellagio 2 Dark Brown 4501</td><td>Leather</td><td>C</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>CL3014</td><td>Bellagio 2 Quartz 5070</td><td>Leather</td><td>C</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BM.001</td><td>Black Marquina Marble</td><td>Stone</td><td>B</td><td>B</td><td>Bund</td><td>STONE-BUND</td><td></td></tr>
+<tr><td>BM1002</td><td>Black Marquina Marble</td><td>Stone</td><td>B</td><td>B</td><td></td><td>STONE</td><td></td></tr>
+<tr><td>PR002</td><td>Black Paper Cord</td><td>Paper Cord</td><td></td><td></td><td></td><td>CORD</td><td></td></tr>
+<tr><td>AM1003</td><td>Blue Galaxy Marble</td><td>Stone</td><td>A</td><td>A</td><td></td><td>STONE</td><td></td></tr>
+<tr><td>TR002</td><td>Brushed Noce Travertine</td><td>Stone</td><td></td><td></td><td></td><td>TRAV</td><td></td></tr>
+<tr><td>TR001</td><td>Brushed Silver Travertine</td><td>Stone</td><td></td><td></td><td></td><td>TRAV</td><td></td></tr>
+<tr><td>AF5080</td><td>Calma 02</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5081</td><td>Calma 07</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5082</td><td>Calma 51</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5083</td><td>Calma 53</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BM1001</td><td>Camellia White Marble</td><td>Stone</td><td>B</td><td>B</td><td></td><td>STONE</td><td></td></tr>
+<tr><td>CF7054</td><td>Canvas Charcoal</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CV3</td><td>Canvas Charcoal</td><td>Fabric</td><td></td><td></td><td>Journey</td><td></td><td>Journey</td></tr>
+<tr><td>CF7038</td><td>Canvas Natural</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CV1</td><td>Canvas Natural</td><td>Fabric</td><td></td><td></td><td>Journey</td><td></td><td>Journey</td></tr>
+<tr><td>CF7053</td><td>Canvas Oatmeal</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CV2</td><td>Canvas Oatmeal</td><td>Fabric</td><td></td><td></td><td>Journey</td><td></td><td>Journey</td></tr>
+<tr><td>BM1003</td><td>China Dark Emperador Marble</td><td>Stone</td><td>B</td><td>B</td><td></td><td>STONE</td><td></td></tr>
+<tr><td>PF5067</td><td>Cifrado 0121</td><td>Fabric</td><td>A+</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>PF5086</td><td>Cifrado 0231</td><td>Fabric</td><td>A+</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>PF5087</td><td>Cifrado 0771</td><td>Fabric</td><td>A+</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CO</td><td>COM</td><td>COM</td><td></td><td>COM</td><td></td><td>UPH, FAB, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2003</td><td>Crystal Baltic 3814</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2002</td><td>Crystal Black 9893</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2001</td><td>Crystal Chestnut 8042</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2004</td><td>Crystal Wolf 3386</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>AF5002</td><td>Divina Melange 3 0120</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5003</td><td>Divina Melange 3 0170</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5061</td><td>Divina Melange 3 0731</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7021</td><td>Era CSE02</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7022</td><td>Era CSE13</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7024</td><td>Era CSE14</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7023</td><td>Era CSE45</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7095</td><td>Guest 0210</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7097</td><td>Guest 0270</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7096</td><td>Guest 0360</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7098</td><td>Guest 0780</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AM1005</td><td>Indian Green Marble</td><td>Stone</td><td>A</td><td>A</td><td></td><td>STONE</td><td></td></tr>
+<tr><td>CF7077</td><td>Jade 101</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7074</td><td>Jade 501</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7075</td><td>Jade 508</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7073</td><td>Jade 612</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7078</td><td>Jade 800</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7076</td><td>Jade 910</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>PF5088</td><td>Keiga 0112</td><td>Fabric</td><td>A+</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>PF5091</td><td>Keiga 0182</td><td>Fabric</td><td>A+</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>PF5089</td><td>Keiga 0242</td><td>Fabric</td><td>A+</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>PF5090</td><td>Keiga 0382</td><td>Fabric</td><td>A+</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6066</td><td>L493 Sanfor Flax 0024</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6041</td><td>L493 Sanfor Natural 0023</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6046</td><td>L493 Sanfor Nickel 3475</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6043</td><td>L493 Sanfor Oatmeal 0003</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6042</td><td>L493 Sanfor Oyster 0021</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6054</td><td>L493 Sanfor Putty 3479</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AM1001</td><td>Lilac Marble</td><td>Stone</td><td>A</td><td>A</td><td></td><td>STONE</td><td></td></tr>
+<tr><td>BF6005</td><td>Main Line Flax MLF20</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6007</td><td>Main Line Flax MLF36</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6112</td><td>Main Line Flax MLF49</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6106</td><td>Main Line Flax MLF53</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7004</td><td>Manhattan 600</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7006</td><td>Manhattan 801</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7003</td><td>Manhattan 804</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7005</td><td>Manhattan 805</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7007</td><td>Medley 60003</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7008</td><td>Medley 60004</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7009</td><td>Medley 60999</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7010</td><td>Medley 61002</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6121</td><td>Messenger 063 Squall</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6016</td><td>Messenger 077 Ash</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6015</td><td>Messenger 081 Husk</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6113</td><td>Messenger 087 Everglade</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BL2007</td><td>Milano Black 2522</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2006</td><td>Milano Brown 0972</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2005</td><td>Milano Ivory 5020</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2008</td><td>Milano Quartz 2123</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>CF7103</td><td>Myra 180001</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7106</td><td>Myra 380005</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7105</td><td>Myra 380021</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7104</td><td>Myra 389003</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>PR001</td><td>Natural Paper Cord</td><td>Paper Cord</td><td></td><td></td><td></td><td>CORD</td><td></td></tr>
+<tr><td>BF6088</td><td>Naveli 0133</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6089</td><td>Naveli 0393</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6090</td><td>Naveli 0443</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6091</td><td>Naveli 0723</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AL1001</td><td>Newcastle Black New 65</td><td>Leather</td><td>A</td><td>A</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>AL1004</td><td>Newcastle Charcoal New 1365</td><td>Leather</td><td>A</td><td>A</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>AL1002</td><td>Newcastle Dark Brown New 25</td><td>Leather</td><td>A</td><td>A</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>AL1003</td><td>Newcastle Green New 35</td><td>Leather</td><td>A</td><td>A</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>AF5076</td><td>Noah 05</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5077</td><td>Noah 35</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5078</td><td>Noah 47</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5079</td><td>Noah 53</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>PL8001</td><td>Omega Black</td><td>Leather</td><td>PU</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>PL8002</td><td>Omega Dark Brown</td><td>Leather</td><td>PU</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>PL8003</td><td>Omega Grey</td><td>Leather</td><td>PU</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>PL8004</td><td>Omega Ice</td><td>Leather</td><td>PU</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>PL8005</td><td>Omega Tabac</td><td>Leather</td><td>PU</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>PL8006</td><td>Omega Toffee</td><td>Leather</td><td>PU</td><td>C</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BF6128</td><td>Re-Wool 2 0128</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6129</td><td>Re-Wool 2 0377</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6131</td><td>Re-Wool 2 0797</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6130</td><td>Re-Wool 2 0977</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6020</td><td>Remix 3 0133</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6110</td><td>Remix 3 0152</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6023</td><td>Remix 3 0356</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6060</td><td>Remix 3 0906</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7011</td><td>Revive 1 0164</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7012</td><td>Revive 1 0184</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7013</td><td>Revive 1 0194</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7014</td><td>Revive 1 0324</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>SD4001</td><td>Saddle Leather Black</td><td>Saddle Leather</td><td></td><td></td><td></td><td>SADDLE</td><td></td></tr>
+<tr><td>LE1</td><td>Saddle Leather Black</td><td>Leather</td><td></td><td></td><td>Journey</td><td></td><td>Journey</td></tr>
+<tr><td>SD4003</td><td>Saddle Leather Brown</td><td>Saddle Leather</td><td></td><td></td><td></td><td>SADDLE</td><td></td></tr>
+<tr><td>LE3</td><td>Saddle Leather Brown</td><td>Leather</td><td></td><td></td><td>Journey</td><td></td><td>Journey</td></tr>
+<tr><td>SD4002</td><td>Saddle Leather Nude</td><td>Saddle Leather</td><td></td><td></td><td></td><td>SADDLE</td><td></td></tr>
+<tr><td>LE2</td><td>Saddle Leather Nude</td><td>Leather</td><td></td><td></td><td>Journey</td><td></td><td>Journey</td></tr>
+<tr><td>AF5069</td><td>Savanna 0122</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5070</td><td>Savanna 0152</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5068</td><td>Savanna 0202</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5071</td><td>Savanna 0292</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5010</td><td>Steelcut Trio 3 0124</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5011</td><td>Steelcut Trio 3 0213</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5012</td><td>Steelcut Trio 3 0383</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5013</td><td>Steelcut Trio 3 0796</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6103</td><td>Sunhill Amethyst SH-31</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6134</td><td>Sunhill Dark Grey Spinel SH-39</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6099</td><td>Sunhill Imperial SH-08</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6132</td><td>Sunhill Keshi Pearl SH-01</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6102</td><td>Sunhill Peridot SH-16</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BF6116</td><td>Sunhill Smokey Crystal SH-38</td><td>Fabric</td><td>B</td><td>B</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7029</td><td>Swallow Grid 8291-04</td><td>Fabric</td><td>C</td><td>C</td><td>QT</td><td>UPH+QT</td><td></td></tr>
+<tr><td>AL1013</td><td>Tapas Basalt TP8034</td><td>Leather</td><td>A</td><td>A</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>AL1011</td><td>Tapas Beaver TP8030</td><td>Leather</td><td>A</td><td>A</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>AL1012</td><td>Tapas Capers TP8048</td><td>Leather</td><td>A</td><td>A</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>AL1010</td><td>Tapas Dry Leaf TP8052</td><td>Leather</td><td>A</td><td>A</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>CF7108</td><td>Thames 102</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7109</td><td>Thames 602</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7110</td><td>Thames 800</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7111</td><td>Thames 804</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7112</td><td>Thames 805</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7107</td><td>Thames 902</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AM1004</td><td>Verde Alpi Marble</td><td>Stone</td><td>A</td><td>A</td><td></td><td>STONE</td><td></td></tr>
+<tr><td>VM.001</td><td>White Volakas Marble</td><td>Stone</td><td>A</td><td>A</td><td>Bund</td><td>STONE-BUND</td><td></td></tr>
+<tr><td>AM1002</td><td>White Volakas Marble</td><td>Stone</td><td>A</td><td>A</td><td></td><td>STONE</td><td></td></tr>
+<tr><td>CF7058</td><td>Wool Roll H2267-1A</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7079</td><td>Wool Roll H2267-3A</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7081</td><td>Wool Roll H3219-2A</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>CF7080</td><td>Wool Roll H3219-7A</td><td>Fabric</td><td>C</td><td>C</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5075</td><td>Yoredale UDA 01</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5074</td><td>Yoredale UDA 06</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5072</td><td>Yoredale UDA 29</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF5073</td><td>Yoredale UDA 36</td><td>Fabric</td><td>A</td><td>A</td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>BL2032</td><td>York Cloudy Sky 7035</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2033</td><td>York Creek 7024</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2034</td><td>York Pine Forest 7029</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>BL2031</td><td>York Snow Fox 7068</td><td>Leather</td><td>B</td><td>B</td><td></td><td>UPH, LEA, UPH+QT</td><td></td></tr>
+<tr><td>AF1000</td><td>Fabric 113</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1001</td><td>Fabric 114</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1002</td><td>Fabric 115</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1003</td><td>Fabric 116</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1004</td><td>Fabric 117</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1005</td><td>Fabric 118</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1006</td><td>Fabric 119</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1007</td><td>Fabric 120</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1008</td><td>Fabric 121</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1009</td><td>Fabric 122</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1010</td><td>Fabric 123</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1011</td><td>Fabric 124</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1012</td><td>Fabric 125</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1013</td><td>Fabric 126</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1014</td><td>Fabric 127</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1015</td><td>Fabric 128</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1016</td><td>Fabric 129</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1017</td><td>Fabric 130</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1018</td><td>Fabric 131</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1019</td><td>Fabric 132</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1020</td><td>Fabric 133</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1021</td><td>Fabric 134</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1022</td><td>Fabric 135</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1023</td><td>Fabric 136</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1024</td><td>Fabric 137</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1025</td><td>Fabric 138</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1026</td><td>Fabric 139</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1027</td><td>Fabric 140</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1028</td><td>Fabric 141</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1029</td><td>Fabric 142</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1030</td><td>Fabric 143</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1031</td><td>Fabric 144</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1032</td><td>Fabric 145</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1033</td><td>Fabric 146</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1034</td><td>Fabric 147</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1035</td><td>Fabric 148</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1036</td><td>Fabric 149</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1037</td><td>Fabric 150</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1038</td><td>Fabric 151</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1039</td><td>Fabric 152</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1040</td><td>Fabric 153</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1041</td><td>Fabric 154</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1042</td><td>Fabric 155</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1043</td><td>Fabric 156</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1044</td><td>Fabric 157</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1045</td><td>Fabric 158</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1046</td><td>Fabric 159</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1047</td><td>Fabric 160</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1048</td><td>Fabric 161</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1049</td><td>Fabric 162</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1050</td><td>Fabric 163</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1051</td><td>Fabric 164</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1052</td><td>Fabric 165</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1053</td><td>Fabric 166</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1054</td><td>Fabric 167</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1055</td><td>Fabric 168</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1056</td><td>Fabric 169</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1057</td><td>Fabric 170</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1058</td><td>Fabric 171</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1059</td><td>Fabric 172</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1060</td><td>Fabric 173</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1061</td><td>Fabric 174</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1062</td><td>Fabric 175</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+<tr><td>AF1063</td><td>Fabric 176</td><td>Fabric</td><td></td><td></td><td></td><td>UPH, FAB, UPH+QT</td><td></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="products">Products</h2>
+<p>Pattern: <code>{WOOD}</code> = one of the allowed woods, <code>{MATERIAL}</code> = one code from the material set, <code>{CV1/CV2/CV3}</code> = Journey seat-bottom code. Blank woods = no wood segment; blank material set = no material segment.</p>
+<div class="wrap"><table>
+<thead><tr><th>Collection</th><th>Product</th><th>Base SKU</th><th>Template type</th><th>SKU pattern</th><th>Allowed woods</th><th>Material set</th><th>Valid SKUs</th><th>Price list note</th></tr></thead>
+<tbody>
+<tr><td>Alva</td><td>Alva Lounge Chair</td><td>BR-S111</td><td>WOOD_UPHOLSTERY</td><td>BR-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Alva</td><td>Alva Ottoman</td><td>BR-S510</td><td>WOOD_UPHOLSTERY</td><td>BR-S510.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Alva</td><td>Alva Sofa</td><td>BR-S421</td><td>WOOD_UPHOLSTERY</td><td>BR-S421.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Club Chair</td><td>AR-S110</td><td>UPHOLSTERY</td><td>AR-S110.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Coffee Table</td><td>AR-T210</td><td>STONE</td><td>AR-T210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>STONE</td><td>63</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Lounge Chair</td><td>AR-S111</td><td>WOOD_UPHOLSTERY</td><td>AR-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Lounge Chair High Back</td><td>AR-S121</td><td>WOOD_UPHOLSTERY</td><td>AR-S121.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Lounge Chair High Back with Tablet</td><td>AR-S122</td><td>WOOD_UPHOLSTERY</td><td>AR-S122.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Lounge Chair with Tablet</td><td>AR-S112</td><td>WOOD_UPHOLSTERY</td><td>AR-S112.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa One-Seater High Back Middle</td><td>AR-S411-M</td><td>WOOD_UPHOLSTERY</td><td>AR-S411-M.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa One-Seater Middle</td><td>AR-S431-M</td><td>WOOD_UPHOLSTERY</td><td>AR-S431-M.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa Three-Seater</td><td>AR-S420</td><td>WOOD_UPHOLSTERY</td><td>AR-S420.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa Two-Seater</td><td>AR-S430</td><td>WOOD_UPHOLSTERY</td><td>AR-S430.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa Two-Seater High Back</td><td>AR-S410</td><td>WOOD_UPHOLSTERY</td><td>AR-S410.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa Two-Seater High Back Left</td><td>AR-S410-L</td><td>WOOD_UPHOLSTERY</td><td>AR-S410-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa Two-Seater High Back Middle</td><td>AR-S410-M</td><td>WOOD_UPHOLSTERY</td><td>AR-S410-M.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa Two-Seater High Back Right</td><td>AR-S410-R</td><td>WOOD_UPHOLSTERY</td><td>AR-S410-R.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa Two-Seater Left</td><td>AR-S430-L</td><td>WOOD_UPHOLSTERY</td><td>AR-S430-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa Two-Seater Middle</td><td>AR-S430-M</td><td>WOOD_UPHOLSTERY</td><td>AR-S430-M.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arc</td><td>Arc Sofa Two-Seater Right</td><td>AR-S430-R</td><td>WOOD_UPHOLSTERY</td><td>AR-S430-R.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Arden</td><td>Arden Dining Table Washi Paper</td><td>AD-T410-WA</td><td>WOOD</td><td>AD-T410-WA.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Arden</td><td>Arden Dining Table Wood</td><td>AD-T410-WD</td><td>WOOD</td><td>AD-T410-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Atelier</td><td>Atelier Armrest Tray</td><td>AT-T510</td><td>WOOD</td><td>AT-T510.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Atelier</td><td>Atelier Center Leg</td><td>AT-S411</td><td>WOOD_UPHOLSTERY</td><td>AT-S411.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Center Skirt</td><td>AT-S410</td><td>WOOD_UPHOLSTERY</td><td>AT-S410.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Center Tray Leg</td><td>AT-T521</td><td>WOOD_UPHOLSTERY</td><td>AT-T521.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Center Tray Skirt</td><td>AT-T520</td><td>WOOD_UPHOLSTERY</td><td>AT-T520.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Chaise Lounge Left Leg</td><td>AT-S431-L</td><td>WOOD_UPHOLSTERY</td><td>AT-S431-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Chaise Lounge Left Skirt</td><td>AT-S430-L</td><td>WOOD_UPHOLSTERY</td><td>AT-S430-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Chaise Lounge Right Leg</td><td>AT-S431-R</td><td>WOOD_UPHOLSTERY</td><td>AT-S431-R.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Chaise Lounge Right Skirt</td><td>AT-S430-R</td><td>WOOD_UPHOLSTERY</td><td>AT-S430-R.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Coffee Table Large</td><td>AT-T210-1200</td><td>WOOD</td><td>AT-T210-1200.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Atelier</td><td>Atelier Coffee Table Small</td><td>AT-T210-800</td><td>WOOD</td><td>AT-T210-800.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Atelier</td><td>Atelier Corner Leg</td><td>AT-S421</td><td>WOOD_UPHOLSTERY</td><td>AT-S421.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Corner Skirt</td><td>AT-S420</td><td>WOOD_UPHOLSTERY</td><td>AT-S420.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Corner Tray Leg</td><td>AT-T531</td><td>WOOD_UPHOLSTERY</td><td>AT-T531.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Corner Tray Skirt</td><td>AT-T530</td><td>WOOD_UPHOLSTERY</td><td>AT-T530.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Ottoman Half Leg</td><td>AT-S521</td><td>WOOD_UPHOLSTERY</td><td>AT-S521.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Ottoman Half Skirt</td><td>AT-S530</td><td>WOOD_UPHOLSTERY</td><td>AT-S530.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Ottoman Leg</td><td>AT-S511</td><td>WOOD_UPHOLSTERY</td><td>AT-S511.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Ottoman Skirt</td><td>AT-S510</td><td>WOOD_UPHOLSTERY</td><td>AT-S510.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>FAB</td><td>1,218</td><td>Leather pricing upon request.</td></tr>
+<tr><td>Atelier</td><td>Atelier Side Table Large</td><td>AT-T110-600</td><td>STONE</td><td>AT-T110-600.{MATERIAL}</td><td></td><td>TRAV</td><td>2</td><td>Only available in Travertine.</td></tr>
+<tr><td>Atelier</td><td>Atelier Side Table Small</td><td>AT-T110-450</td><td>STONE</td><td>AT-T110-450.{MATERIAL}</td><td></td><td>TRAV</td><td>2</td><td>Only available in Travertine.</td></tr>
+<tr><td>Aya</td><td>Aya Dining Armchair</td><td>AY-S211</td><td>WOOD_UPHOLSTERY</td><td>AY-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Aya</td><td>Aya Dining Chair</td><td>AY-S210</td><td>WOOD_UPHOLSTERY</td><td>AY-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Aya</td><td>Aya Dining Table W1800</td><td>AY-T410-1800</td><td>WOOD</td><td>AY-T410-1800.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Aya</td><td>Aya Dining Table W2400</td><td>AY-T410-2400</td><td>WOOD</td><td>AY-T410-2400.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Aya</td><td>Aya Lounge Chair</td><td>AY-S111</td><td>WOOD_UPHOLSTERY</td><td>AY-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Bar Stool</td><td>BL-S610-750</td><td>UPHOLSTERY</td><td>BL-S610-750.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Cafe Table</td><td>BL-T310-750-WD</td><td>WOOD</td><td>BL-T310-750-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Coffee Table Oval</td><td>BL-T220-1775-WD</td><td>WOOD</td><td>BL-T220-1775-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Console</td><td>BL-T710</td><td>WOOD</td><td>BL-T710.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Counter Stool</td><td>BL-S610-610</td><td>UPHOLSTERY</td><td>BL-S610-610.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Dining Chair</td><td>BL-S210</td><td>UPHOLSTERY</td><td>BL-S210.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Lounge Chair</td><td>BL-S410</td><td>UPHOLSTERY</td><td>BL-S410.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Sofa Two-Seater</td><td>BL-S420</td><td>UPHOLSTERY</td><td>BL-S420.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Vanity</td><td>BL-T720</td><td>WOOD</td><td>BL-T720.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Blink</td><td>Blink Vanity Stool</td><td>BL-S610-470</td><td>UPHOLSTERY</td><td>BL-S610-470.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Boyd</td><td>Boyd Bar Chair</td><td>BR-S310-760</td><td>WOOD_UPHOLSTERY</td><td>BR-S310-760.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Boyd</td><td>Boyd Counter Chair</td><td>BR-S310-610</td><td>WOOD_UPHOLSTERY</td><td>BR-S310-610.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Boyd</td><td>Boyd Dining Chair</td><td>BR-S220</td><td>WOOD_UPHOLSTERY</td><td>BR-S220.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Boyd</td><td>Boyd Dining Table Round</td><td>BR-T420-R760-WD</td><td>WOOD</td><td>BR-T420-R760-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Boyd</td><td>Boyd Dining Table Square</td><td>BR-T420-S760-WD</td><td>WOOD</td><td>BR-T420-S760-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Bruno</td><td>Bruno Lounge Chair</td><td>BN-S111</td><td>WOOD_UPHOLSTERY</td><td>BN-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Bund</td><td>Bund Bar Chair</td><td>BU-S310-750</td><td>WOOD_UPHOLSTERY</td><td>BU-S310-750.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Bund</td><td>Bund Counter Chair</td><td>BU-S310-610</td><td>WOOD_UPHOLSTERY</td><td>BU-S310-610.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Bund</td><td>Bund Dining Chair</td><td>BU-S210</td><td>WOOD_UPHOLSTERY</td><td>BU-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Bund</td><td>Bund Lounge Chair</td><td>BU-S111</td><td>WOOD_UPHOLSTERY</td><td>BU-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Bund</td><td>Bund Side Table Large</td><td>BU-T110-560</td><td>STONE</td><td>BU-T110-560.{MATERIAL}</td><td></td><td>STONE-BUND</td><td>2</td><td></td></tr>
+<tr><td>Bund</td><td>Bund Side Table Small</td><td>BU-T110-500</td><td>STONE</td><td>BU-T110-500.{MATERIAL}</td><td></td><td>STONE-BUND</td><td>2</td><td></td></tr>
+<tr><td>Cabinet of Curiosity</td><td>Cabinet of Curiosity Dress</td><td>COC-C120</td><td>WOOD</td><td>COC-C120.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Cabinet of Curiosity</td><td>Cabinet of Curiosity Read</td><td>COC-C100</td><td>WOOD</td><td>COC-C100.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Carlo</td><td>Carlo Cotton Club Bench</td><td>CF-S121</td><td>UPHOLSTERY</td><td>CF-S121.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Carlo</td><td>Carlo Cotton Club Lounge Chair</td><td>CF-S111</td><td>UPHOLSTERY</td><td>CF-S111.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Carlo</td><td>Carlo Ran Library</td><td>CF-SF110</td><td>WOOD</td><td>CF-SF110.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Charlie</td><td>Charlie Bar Chair</td><td>CE-S311-750</td><td>WOOD_UPHOLSTERY</td><td>CE-S311-750.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Charlie</td><td>Charlie Bench</td><td>CE-S611</td><td>WOOD_UPHOLSTERY</td><td>CE-S611.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Charlie</td><td>Charlie Dining Chair</td><td>CE-S211</td><td>WOOD_UPHOLSTERY</td><td>CE-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Chillax</td><td>Chillax Lounge Chair</td><td>CH-S131</td><td>WOOD_UPHOLSTERY</td><td>CH-S131.{WOOD}.{MATERIAL}</td><td>WN, WS</td><td>UPH</td><td>408</td><td>Oak pricing upon request.</td></tr>
+<tr><td>Chillax</td><td>Chillax Lounge Chair High Back</td><td>CH-S141</td><td>WOOD_UPHOLSTERY</td><td>CH-S141.{WOOD}.{MATERIAL}</td><td>WN, WS</td><td>UPH</td><td>408</td><td>Oak pricing upon request.</td></tr>
+<tr><td>Crawford</td><td>Crawford Dining Chair Soft</td><td>CR-S220</td><td>UPHOLSTERY</td><td>CR-S220.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Crawford</td><td>Crawford Dining Chair Upholstered</td><td>CR-S210-UP</td><td>WOOD_UPHOLSTERY</td><td>CR-S210-UP.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Crawford</td><td>Crawford Dining Chair Wood</td><td>CR-S210-WD</td><td>WOOD</td><td>CR-S210-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Crawford</td><td>Crawford Dining Table</td><td>CR-T410-1600</td><td>WOOD</td><td>CR-T410-1600.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Crawford</td><td>Crawford Lazy Susan</td><td>CR-T400-A3</td><td>WOOD</td><td>CR-T400-A3.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Crawford</td><td>Crawford Lounge Chair</td><td>CR-S111-R2</td><td>WOOD_UPHOLSTERY</td><td>CR-S111-R2.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Crawford</td><td>Crawford Sofa</td><td>CR-S421-R2</td><td>WOOD_UPHOLSTERY</td><td>CR-S421-R2.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Discipline</td><td>Discipline Sofa Corner Left</td><td>DS-S420-L</td><td>WOOD_UPHOLSTERY</td><td>DS-S420-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Discipline</td><td>Discipline Sofa Corner Right</td><td>DS-S420-R</td><td>WOOD_UPHOLSTERY</td><td>DS-S420-R.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Discipline</td><td>Discipline Sofa Half Back Left</td><td>DS-S430-L</td><td>WOOD_UPHOLSTERY</td><td>DS-S430-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Discipline</td><td>Discipline Sofa Half Back Right</td><td>DS-S430-R</td><td>WOOD_UPHOLSTERY</td><td>DS-S430-R.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Discipline</td><td>Discipline Sofa Side Table</td><td>DS-S400-A1</td><td>MISC</td><td>DS-S400-A1.001</td><td></td><td></td><td>1</td><td></td></tr>
+<tr><td>Discipline</td><td>Discipline Sofa Straight</td><td>DS-S410</td><td>WOOD_UPHOLSTERY</td><td>DS-S410.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Dowry</td><td>Dowry Cabinet I</td><td>DO-C110</td><td>WOOD</td><td>DO-C110.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Dowry</td><td>Dowry Cabinet II</td><td>DO-C120</td><td>WOOD</td><td>DO-C120.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Dowry</td><td>Dowry Cabinet III</td><td>DO-C130</td><td>WOOD</td><td>DO-C130.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Eclipse</td><td>Eclipse Coffee Table Large</td><td>WG-T210-L</td><td>STONE</td><td>WG-T210-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>STONE</td><td>63</td><td></td></tr>
+<tr><td>Eclipse</td><td>Eclipse Coffee Table Small</td><td>WG-T210-S</td><td>STONE</td><td>WG-T210-S.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>STONE</td><td>63</td><td></td></tr>
+<tr><td>Eclipse</td><td>Eclipse Side Table</td><td>WG-T110</td><td>STONE</td><td>WG-T110.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>STONE</td><td>63</td><td></td></tr>
+<tr><td>Exchange</td><td>Exchange Bar Chair</td><td>EX-S311-R3-750</td><td>WOOD</td><td>EX-S311-R3-750.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Exchange</td><td>Exchange Counter Chair</td><td>EX-S311-R3-610</td><td>WOOD</td><td>EX-S311-R3-610.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Exchange</td><td>Exchange Dining Chair</td><td>EX-S211-R3</td><td>WOOD</td><td>EX-S211-R3.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Exchange</td><td>Exchange Dining Chair High Back</td><td>EX-S231-R3</td><td>WOOD</td><td>EX-S231-R3.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Exchange</td><td>Exchange Dining Chair, Bar Chair, Back Cushion</td><td>EX-S200-A1</td><td>UPHOLSTERY</td><td>EX-S200-A1.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Exchange</td><td>Exchange Dining, Bar, High Back Chair Seat Cushion</td><td>EX-S200-A2</td><td>UPHOLSTERY</td><td>EX-S200-A2.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Exchange</td><td>Exchange Lounge Chair</td><td>EX-S111-R3</td><td>WOOD</td><td>EX-S111-R3.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Exchange</td><td>Exchange Lounge Chair Back Cushion</td><td>EX-S100-A1</td><td>UPHOLSTERY</td><td>EX-S100-A1.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Exchange</td><td>Exchange Lounge Chair Seat Cushion</td><td>EX-S100-A2</td><td>UPHOLSTERY</td><td>EX-S100-A2.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Frank</td><td>Frank Dining Chair</td><td>FN-S211</td><td>WOOD_UPHOLSTERY</td><td>FN-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Freja</td><td>Freja Bar Stool Leather</td><td>FE-S320-LE</td><td>WOOD</td><td>FE-S320-LE.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Only available in saddle leather.</td></tr>
+<tr><td>Freja</td><td>Freja Bar Stool Paper Cord</td><td>FE-S320-PC</td><td>WOOD</td><td>FE-S320-PC.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>CORD</td><td>14</td><td>Paper cord seat.</td></tr>
+<tr><td>Freja</td><td>Freja Bar Stool Woven Leather</td><td>FE-S320-LS</td><td>WOOD</td><td>FE-S320-LS.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Only available in saddle leather.</td></tr>
+<tr><td>Freja</td><td>Freja Bench Leather</td><td>FE-S620-LE</td><td>WOOD</td><td>FE-S620-LE.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Only available in saddle leather.</td></tr>
+<tr><td>Freja</td><td>Freja Bench Paper Cord</td><td>FE-S620-PC</td><td>WOOD</td><td>FE-S620-PC.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>CORD</td><td>14</td><td>Paper cord seat.</td></tr>
+<tr><td>Freja</td><td>Freja Bench Woven Leather</td><td>FE-S620-LS</td><td>WOOD</td><td>FE-S620-LS.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Only available in saddle leather.</td></tr>
+<tr><td>Freja</td><td>Freja Counter Stool Leather</td><td>FE-S310-LE</td><td>WOOD</td><td>FE-S310-LE.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Only available in saddle leather.</td></tr>
+<tr><td>Freja</td><td>Freja Counter Stool Paper Cord</td><td>FE-S310-PC</td><td>WOOD</td><td>FE-S310-PC.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>CORD</td><td>14</td><td>Paper cord seat.</td></tr>
+<tr><td>Freja</td><td>Freja Counter Stool Woven Leather</td><td>FE-S310-LS</td><td>WOOD</td><td>FE-S310-LS.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Only available in saddle leather.</td></tr>
+<tr><td>Freja</td><td>Freja Stool Leather</td><td>FE-S610-LE</td><td>WOOD</td><td>FE-S610-LE.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Only available in saddle leather.</td></tr>
+<tr><td>Freja</td><td>Freja Stool Paper Cord</td><td>FE-S610-PC</td><td>WOOD</td><td>FE-S610-PC.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>CORD</td><td>14</td><td>Paper cord seat.</td></tr>
+<tr><td>Freja</td><td>Freja Stool Woven Leather</td><td>FE-S610-LS</td><td>WOOD</td><td>FE-S610-LS.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Only available in saddle leather.</td></tr>
+<tr><td>Hugo</td><td>Hugo Bar Chair</td><td>WG-S310-750</td><td>WOOD_UPHOLSTERY</td><td>WG-S310-750.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Hugo</td><td>Hugo Counter Chair</td><td>WG-S310-660</td><td>WOOD_UPHOLSTERY</td><td>WG-S310-660.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Hugo</td><td>Hugo Dining Armchair</td><td>WG-S211</td><td>WOOD_UPHOLSTERY</td><td>WG-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Hugo</td><td>Hugo Dining Chair</td><td>WG-S210</td><td>WOOD_UPHOLSTERY</td><td>WG-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Hugo</td><td>Hugo Dining Chair Slim</td><td>WG-S210-S</td><td>WOOD_UPHOLSTERY</td><td>WG-S210-S.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Industry</td><td>Industry Bar Chair</td><td>IN-S310-750</td><td>UPHOLSTERY</td><td>IN-S310-750.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Industry</td><td>Industry Counter Chair</td><td>IN-S310-610</td><td>UPHOLSTERY</td><td>IN-S310-610.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Industry</td><td>Industry Dining Armchair</td><td>IN-S211</td><td>UPHOLSTERY</td><td>IN-S211.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Industry</td><td>Industry Dining Chair</td><td>IN-S210</td><td>UPHOLSTERY</td><td>IN-S210.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Industry</td><td>Industry Lounge Chair</td><td>IN-S111</td><td>UPHOLSTERY</td><td>IN-S111.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Infinity</td><td>Infinity Ottoman</td><td>IF-S510</td><td>UPHOLSTERY</td><td>IF-S510.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Infinity</td><td>Infinity Sofa Arm Left</td><td>IF-S450-L</td><td>UPHOLSTERY</td><td>IF-S450-L.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Infinity</td><td>Infinity Sofa Arm Right</td><td>IF-S450-R</td><td>UPHOLSTERY</td><td>IF-S450-R.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Infinity</td><td>Infinity Sofa Backless</td><td>IF-S430</td><td>UPHOLSTERY</td><td>IF-S430.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Infinity</td><td>Infinity Sofa Corner</td><td>IF-S420</td><td>UPHOLSTERY</td><td>IF-S420.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Infinity</td><td>Infinity Sofa End Left</td><td>IF-S440-L</td><td>UPHOLSTERY</td><td>IF-S440-L.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Infinity</td><td>Infinity Sofa End Right</td><td>IF-S440-R</td><td>UPHOLSTERY</td><td>IF-S440-R.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Infinity</td><td>Infinity Sofa Straight</td><td>IF-S410</td><td>UPHOLSTERY</td><td>IF-S410.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Inter</td><td>Inter Coat Hanger</td><td>IT-V110</td><td>WOOD</td><td>IT-V110.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Inter</td><td>Inter Console</td><td>IT-T310</td><td>WOOD</td><td>IT-T310.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>James</td><td>James Bar Cart</td><td>JA-CA110</td><td>WOOD</td><td>JA-CA110.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Oak pricing upon request.</td></tr>
+<tr><td>James</td><td>James Folding Stool</td><td>JA-S610</td><td>WOOD_UPHOLSTERY</td><td>JA-S610.{WOOD}.{MATERIAL}</td><td>WN, WS</td><td>UPH</td><td>408</td><td>Oak pricing upon request.</td></tr>
+<tr><td>Jona</td><td>Jona Dining Armchair</td><td>JO-S211</td><td>WOOD_UPHOLSTERY</td><td>JO-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Jona</td><td>Jona Dining Chair</td><td>JO-S210</td><td>WOOD_UPHOLSTERY</td><td>JO-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Journey</td><td>Journey Dining Armchair Canvas</td><td>JN-S211-CV</td><td>WOOD_UPHOLSTERY</td><td>JN-S211-{CV1/CV2/CV3}.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>4,284</td><td>Seat back and bottom in canvas only. Leather pricing upon request.</td></tr>
+<tr><td>Journey</td><td>Journey Dining Armchair Leather</td><td>JN-S211-LE</td><td>WOOD_UPHOLSTERY</td><td>JN-S211-{LE1/LE2/LE3}.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>4,284</td><td>Seat back and bottom in saddle leather only. Fabric pricing upon request.</td></tr>
+<tr><td>Journey</td><td>Journey Dining Chair Canvas</td><td>JN-S210-CV</td><td>WOOD_UPHOLSTERY</td><td>JN-S210-{CV1/CV2/CV3}.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>4,284</td><td>Seat back and bottom in canvas only. Leather pricing upon request.</td></tr>
+<tr><td>Journey</td><td>Journey Dining Chair Leather</td><td>JN-S210-LE</td><td>WOOD_UPHOLSTERY</td><td>JN-S210-{LE1/LE2/LE3}.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>4,284</td><td>Seat back and bottom in saddle leather only. Fabric pricing upon request.</td></tr>
+<tr><td>Kite</td><td>Kite Lounge Chair Deep</td><td>KT-S110-D</td><td>UPHOLSTERY</td><td>KT-S110-D.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Kite</td><td>Kite Lounge Chair Deep High Back</td><td>KT-S120-D</td><td>UPHOLSTERY</td><td>KT-S120-D.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Kite</td><td>Kite Lounge Chair Narrow</td><td>KT-S110-N</td><td>UPHOLSTERY</td><td>KT-S110-N.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Kite</td><td>Kite Lounge Chair Narrow High Back</td><td>KT-S120-N</td><td>UPHOLSTERY</td><td>KT-S120-N.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Laval</td><td>Laval Dining Chair</td><td>LA-S220</td><td>WOOD_UPHOLSTERY</td><td>LA-S220.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Laval</td><td>Laval Writing Desk</td><td>LA-T721</td><td>WOOD_SINGLE</td><td>LA-T721.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>LEA</td><td>217</td><td>Available in leather only.</td></tr>
+<tr><td>Lenox</td><td>Lenox Dining Table</td><td>BR-T410-2100</td><td>WOOD</td><td>BR-T410-2100.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Bar Chair</td><td>LN-S311-750</td><td>WOOD_UPHOLSTERY</td><td>LN-S311-750.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Coffee Table</td><td>LN-T210-1200-02</td><td>WOOD</td><td>LN-T210-1200-02.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Coffee Table Square</td><td>LN-T220-800-02</td><td>WOOD</td><td>LN-T220-800-02.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Dining Chair Large</td><td>LN-S221-L</td><td>WOOD_UPHOLSTERY</td><td>LN-S221-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Dining Chair Small</td><td>LN-S221-S</td><td>WOOD_UPHOLSTERY</td><td>LN-S221-S.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Dining Table W1600</td><td>LN-T410-1600</td><td>WOOD</td><td>LN-T410-1600.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Dining Table W1800</td><td>LN-T410-1800</td><td>WOOD</td><td>LN-T410-1800.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Dining Table W2100</td><td>LN-T410-2100</td><td>WOOD</td><td>LN-T410-2100.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Dining Table W2400</td><td>LN-T410-2400</td><td>WOOD</td><td>LN-T410-2400.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Lounge Chair High Back</td><td>LN-S121</td><td>WOOD_UPHOLSTERY</td><td>LN-S121.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Lounge Chair Large</td><td>LN-S111-L</td><td>WOOD_UPHOLSTERY</td><td>LN-S111-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Lounge Chair Small</td><td>LN-S121-S</td><td>WOOD_UPHOLSTERY</td><td>LN-S121-S.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Side Table</td><td>LN-T110-500-02</td><td>WOOD</td><td>LN-T110-500-02.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lunar</td><td>Lunar Sofa</td><td>LN-S411</td><td>WOOD_UPHOLSTERY</td><td>LN-S411.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Lyrical</td><td>Lyrical Side Table High</td><td>LY-T110-550</td><td>WOOD</td><td>LY-T110-550.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lyrical</td><td>Lyrical Side Table Large</td><td>LY-T110-700</td><td>WOOD</td><td>LY-T110-700.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Lyrical</td><td>Lyrical Side Table Small</td><td>LY-T110-450</td><td>WOOD</td><td>LY-T110-450.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Mandarin</td><td>Mandarin Bench</td><td>MA-S610</td><td>WOOD_UPHOLSTERY</td><td>MA-S610.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Mandarin</td><td>Mandarin Dining Chair</td><td>MA-S211</td><td>WOOD_UPHOLSTERY</td><td>MA-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Mandarin</td><td>Mandarin Dining Table W2100</td><td>MA-T410-2100</td><td>WOOD</td><td>MA-T410-2100.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Mandarin</td><td>Mandarin Dining Table W2400</td><td>MA-T410-2400</td><td>WOOD</td><td>MA-T410-2400.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Mandarin</td><td>Mandarin Lounge Chair</td><td>MA-S111</td><td>WOOD_UPHOLSTERY</td><td>MA-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Marea</td><td>Marea Coffee Table</td><td>MR-T210-980</td><td>WOOD</td><td>MR-T210-980.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Marea</td><td>Marea Dining Armchair</td><td>MR-S211</td><td>WOOD_UPHOLSTERY</td><td>MR-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Marea</td><td>Marea Dining Chair</td><td>MR-S210</td><td>WOOD_UPHOLSTERY</td><td>MR-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Marea</td><td>Marea Dining Table</td><td>MR-T410-1600</td><td>WOOD</td><td>MR-T410-1600.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Marea</td><td>Marea Lounge Chair</td><td>MR-S111</td><td>WOOD_UPHOLSTERY</td><td>MR-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Marea</td><td>Marea Ottoman</td><td>MR-S510</td><td>WOOD_UPHOLSTERY</td><td>MR-S510.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Marea</td><td>Marea Side Table</td><td>MR-T110-400</td><td>WOOD</td><td>MR-T110-400.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ming</td><td>Ming Dining Chair</td><td>MI-S211</td><td>WOOD</td><td>MI-S211.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Mr. B</td><td>Mr. B Bar Chair Swivel</td><td>MB-S310-750</td><td>WOOD_UPHOLSTERY</td><td>MB-S310-750.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Mr. B</td><td>Mr. B Bench</td><td>MB-S121</td><td>WOOD_UPHOLSTERY</td><td>MB-S121.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Mr. B</td><td>Mr. B Dining Chair</td><td>MB-S210</td><td>WOOD_UPHOLSTERY</td><td>MB-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Mr. B</td><td>Mr. B Lounge Chair</td><td>MB-S111</td><td>WOOD_UPHOLSTERY</td><td>MB-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Nagi</td><td>Nagi HiFi Cabinet Leather</td><td>NA-C110-LE</td><td>WOOD_UPHOLSTERY</td><td>NA-C110-LE.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>LEA</td><td>217</td><td>Not in 2026 price list; leather only per user.</td></tr>
+<tr><td>Nagi</td><td>Nagi HiFi Cabinet Vinyl Leather</td><td>NA-C111-LE</td><td>WOOD_UPHOLSTERY</td><td>NA-C111-LE.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>LEA</td><td>217</td><td>Not in 2026 price list; leather only per user.</td></tr>
+<tr><td>Nagi</td><td>Nagi HiFi Cabinet Vinyl Wood</td><td>NA-C111-WD</td><td>WOOD</td><td>NA-C111-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Nagi</td><td>Nagi HiFi Cabinet Wood</td><td>NA-C110-WD</td><td>WOOD</td><td>NA-C110-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Nagi</td><td>Nagi HiFi Console Leather</td><td>NA-C120-LE</td><td>WOOD_UPHOLSTERY</td><td>NA-C120-LE.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>LEA</td><td>217</td><td>Not in 2026 price list; leather only per user.</td></tr>
+<tr><td>Nagi</td><td>Nagi HiFi Console Vinyl Leather</td><td>NA-C121-LE</td><td>WOOD_UPHOLSTERY</td><td>NA-C121-LE.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>LEA</td><td>217</td><td>Not in 2026 price list; leather only per user.</td></tr>
+<tr><td>Nagi</td><td>Nagi HiFi Console Vinyl Wood</td><td>NA-C121-WD</td><td>WOOD</td><td>NA-C121-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Nagi</td><td>Nagi HiFi Console Wood</td><td>NA-C120-WD</td><td>WOOD</td><td>NA-C120-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ougi</td><td>Ougi Bar Chair</td><td>OG-S310-750</td><td>WOOD_UPHOLSTERY</td><td>OG-S310-750.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Ougi</td><td>Ougi Club Chair</td><td>OG-S110</td><td>WOOD_UPHOLSTERY</td><td>OG-S110.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Ougi</td><td>Ougi Dining Chair Full Back</td><td>OG-S210-F</td><td>WOOD_UPHOLSTERY</td><td>OG-S210-F.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Ougi</td><td>Ougi Dining Chair Half Back</td><td>OG-S210-H</td><td>WOOD_UPHOLSTERY</td><td>OG-S210-H.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Ougi</td><td>Ougi Dining Table W1800</td><td>OG-T410-1800</td><td>WOOD</td><td>OG-T410-1800.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ougi</td><td>Ougi Dining Table W2100</td><td>OG-T410-2100</td><td>WOOD</td><td>OG-T410-2100.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ougi</td><td>Ougi Dining Table W2400</td><td>OG-T410-2400</td><td>WOOD</td><td>OG-T410-2400.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ougi</td><td>Ougi Lounge Chair</td><td>OG-S111</td><td>WOOD_UPHOLSTERY</td><td>OG-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Pagoda</td><td>Pagoda Dining Chair Cane</td><td>PA-S240-WD</td><td>WOOD</td><td>PA-S240-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Pagoda</td><td>Pagoda Dining Chair Upholstered</td><td>PA-S230-WD</td><td>WOOD_UPHOLSTERY</td><td>PA-S230-WD.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Pesca</td><td>Pesca One-Seater Swivel</td><td>PE-S410</td><td>UPHOLSTERY</td><td>PE-S410.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Qi</td><td>Qi Ottoman</td><td>QI-S510</td><td>WOOD_UPHOLSTERY</td><td>QI-S510.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Qi</td><td>Qi Pillow Large</td><td>QI-S400-A2</td><td>UPHOLSTERY</td><td>QI-S400-A2.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Qi</td><td>Qi Pillow Small</td><td>QI-S400-A1</td><td>UPHOLSTERY</td><td>QI-S400-A1.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Qi</td><td>Qi Sofa One-Seater</td><td>QI-S410</td><td>WOOD_UPHOLSTERY</td><td>QI-S410.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Qi</td><td>Qi Sofa Three-Seater</td><td>QI-S430</td><td>WOOD_UPHOLSTERY</td><td>QI-S430.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Qi</td><td>Qi Sofa Two-Seater</td><td>QI-S420</td><td>WOOD_UPHOLSTERY</td><td>QI-S420.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>QT</td><td>QT Lounge Chair</td><td>QT-S121</td><td>WOOD_UPHOLSTERY</td><td>QT-S121.{WOOD}.{MATERIAL}</td><td>WN, WS</td><td>UPH+QT</td><td>410</td><td>Oak pricing upon request.</td></tr>
+<tr><td>Ren</td><td>Ren Bench</td><td>RN-S121</td><td>WOOD_UPHOLSTERY</td><td>RN-S121.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Coffee Table</td><td>RN-T210-540</td><td>WOOD</td><td>RN-T210-540.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Conference Table</td><td>RN-T610-3500</td><td>WOOD</td><td>RN-T610-3500.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Dining Armchair</td><td>RN-S211</td><td>WOOD_UPHOLSTERY</td><td>RN-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Dining Chair</td><td>RN-S210</td><td>WOOD_UPHOLSTERY</td><td>RN-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Dining Table Round</td><td>RN-T420-1100</td><td>WOOD</td><td>RN-T420-1100.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Dining Table W1800</td><td>RN-T411-1800</td><td>WOOD</td><td>RN-T411-1800.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Dining Table W2100</td><td>RN-T411-2100</td><td>WOOD</td><td>RN-T411-2100.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Dining Table W2600</td><td>RN-T411-2600</td><td>WOOD</td><td>RN-T411-2600.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Lounge Chair Large</td><td>RN-S111-L</td><td>WOOD_UPHOLSTERY</td><td>RN-S111-L.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Lounge Chair Small</td><td>RN-S111-S</td><td>WOOD_UPHOLSTERY</td><td>RN-S111-S.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Ren</td><td>Ren Side Table</td><td>RN-T110-450</td><td>WOOD</td><td>RN-T110-450.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Risom</td><td>Risom C140 Dining Armchair</td><td>RI-S211-CA</td><td>WOOD_UPHOLSTERY</td><td>RI-S211-CA.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom C141 Dining Chair</td><td>RI-S210-CA</td><td>WOOD_UPHOLSTERY</td><td>RI-S210-CA.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom C142 Dining Armchair</td><td>RI-S211-UP</td><td>WOOD_UPHOLSTERY</td><td>RI-S211-UP.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom C143 Dining Chair</td><td>RI-S210-UP</td><td>WOOD_UPHOLSTERY</td><td>RI-S210-UP.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom C180 Dining Armchair</td><td>RI-S231</td><td>WOOD_UPHOLSTERY</td><td>RI-S231.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom C275 Dining Chair</td><td>RI-S220-WD</td><td>WOOD_UPHOLSTERY</td><td>RI-S220-WD.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom C276 Dining Chair</td><td>RI-S220-UP</td><td>WOOD_UPHOLSTERY</td><td>RI-S220-UP.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom C375 Bar Chair</td><td>RI-S310-WD</td><td>WOOD_UPHOLSTERY</td><td>RI-S310-WD.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom C376 Bar Chair</td><td>RI-S310-UP</td><td>WOOD_UPHOLSTERY</td><td>RI-S310-UP.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom Desk</td><td>RI-T710</td><td>WOOD</td><td>RI-T710.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Risom</td><td>Risom Lounge Chair</td><td>RI-S111</td><td>WOOD_UPHOLSTERY</td><td>RI-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Risom</td><td>Risom Shelf</td><td>RI-SF110</td><td>WOOD</td><td>RI-SF110.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Risom</td><td>Risom U380 Lounge Chair</td><td>RI-S121</td><td>WOOD_UPHOLSTERY</td><td>RI-S121.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Cabinet High</td><td>SE-C110-H</td><td>WOOD</td><td>SE-C110-H.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Cabinet Low</td><td>SE-C110-L</td><td>WOOD</td><td>SE-C110-L.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 2</td><td>SE-SF120</td><td>WOOD</td><td>SE-SF120.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 2-2 Left</td><td>SE-SF122-L</td><td>WOOD</td><td>SE-SF122-L.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 2-2 Right</td><td>SE-SF122-R</td><td>WOOD</td><td>SE-SF122-R.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 3</td><td>SE-SF130</td><td>WOOD</td><td>SE-SF130.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 3-1 Left</td><td>SE-SF131-L</td><td>WOOD</td><td>SE-SF131-L.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 3-1 Right</td><td>SE-SF131-R</td><td>WOOD</td><td>SE-SF131-R.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 3-2 Left</td><td>SE-SF132-L</td><td>WOOD</td><td>SE-SF132-L.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 3-2 Right</td><td>SE-SF132-R</td><td>WOOD</td><td>SE-SF132-R.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 3-3 Left</td><td>SE-SF133-L</td><td>WOOD</td><td>SE-SF133-L.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 3-3 Right</td><td>SE-SF133-R</td><td>WOOD</td><td>SE-SF133-R.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 4</td><td>SE-SF140</td><td>WOOD</td><td>SE-SF140.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 4-2 Left</td><td>SE-SF142-L</td><td>WOOD</td><td>SE-SF142-L.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 4-2 Right</td><td>SE-SF142-R</td><td>WOOD</td><td>SE-SF142-R.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 5</td><td>SE-SF150</td><td>WOOD</td><td>SE-SF150.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 5-1 Left</td><td>SE-SF151-L</td><td>WOOD</td><td>SE-SF151-L.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Seiton</td><td>Seiton Shelf 5-1 Right</td><td>SE-SF151-R</td><td>WOOD</td><td>SE-SF151-R.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Sloane</td><td>Sloane Dining Armchair</td><td>BR-S211</td><td>WOOD_UPHOLSTERY</td><td>BR-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Sloane</td><td>Sloane Dining Chair</td><td>BR-S210</td><td>WOOD_UPHOLSTERY</td><td>BR-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Bench</td><td>SL-S121</td><td>WOOD_UPHOLSTERY</td><td>SL-S121.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Coffee Table</td><td>SL-T210-800</td><td>WOOD</td><td>SL-T210-800.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Coffee Table Oval</td><td>SL-T220</td><td>WOOD</td><td>SL-T220.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Dining Armchair</td><td>SL-S211</td><td>WOOD_UPHOLSTERY</td><td>SL-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Dining Chair</td><td>SL-S210</td><td>WOOD_UPHOLSTERY</td><td>SL-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Dining Table</td><td>SL-T410-1250</td><td>WOOD</td><td>SL-T410-1250.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Folding Tray Table</td><td>SL-T230</td><td>WOOD</td><td>SL-T230.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Lounge Chair</td><td>SL-S111</td><td>WOOD_UPHOLSTERY</td><td>SL-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Shelf 2</td><td>SL-SF110-2</td><td>WOOD</td><td>SL-SF110-2.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Shelf 3</td><td>SL-SF110-3</td><td>WOOD</td><td>SL-SF110-3.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Shelf 4</td><td>SL-SF110-4</td><td>WOOD</td><td>SL-SF110-4.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Slow</td><td>Slow Shelf 5</td><td>SL-SF110-5</td><td>WOOD</td><td>SL-SF110-5.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>SW</td><td>SW Daybed</td><td>SW-B110</td><td>WOOD_UPHOLSTERY</td><td>SW-B110.{WOOD}.{MATERIAL}</td><td>ON, OBL, OB, OG, OD</td><td>UPH</td><td>1,020</td><td>Walnut pricing upon request.</td></tr>
+<tr><td>SW</td><td>SW Sofa One-Seater</td><td>SW-S401</td><td>WOOD_UPHOLSTERY</td><td>SW-S401.{WOOD}.{MATERIAL}</td><td>ON, OBL, OB, OG, OD</td><td>UPH</td><td>1,020</td><td>Walnut pricing upon request.</td></tr>
+<tr><td>SW</td><td>SW Sofa Three-Seater</td><td>SW-S421</td><td>WOOD_UPHOLSTERY</td><td>SW-S421.{WOOD}.{MATERIAL}</td><td>ON, OBL, OB, OG, OD</td><td>UPH</td><td>1,020</td><td>Walnut pricing upon request.</td></tr>
+<tr><td>SW</td><td>SW Sofa Two-Seater</td><td>SW-S411</td><td>WOOD_UPHOLSTERY</td><td>SW-S411.{WOOD}.{MATERIAL}</td><td>ON, OBL, OB, OG, OD</td><td>UPH</td><td>1,020</td><td>Walnut pricing upon request.</td></tr>
+<tr><td>Taiko</td><td>Taiko Coffee Table High</td><td>TK-T120-445</td><td>WOOD</td><td>TK-T120-445.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Taiko</td><td>Taiko Coffee Table Large</td><td>TK-T120-645</td><td>WOOD</td><td>TK-T120-645.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Taiko</td><td>Taiko Coffee Table Small</td><td>TK-T120-565</td><td>WOOD</td><td>TK-T120-565.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Bar Chair</td><td>TA-S310-750</td><td>WOOD_UPHOLSTERY</td><td>TA-S310-750.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Counter Chair</td><td>TA-S310-610</td><td>WOOD_UPHOLSTERY</td><td>TA-S310-610.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Dining Armchair</td><td>TA-S211</td><td>WOOD_UPHOLSTERY</td><td>TA-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Dining Chair</td><td>TA-S210</td><td>WOOD_UPHOLSTERY</td><td>TA-S210.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Dining Table</td><td>TA-T410</td><td>WOOD</td><td>TA-T410.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Lounge Chair</td><td>TA-S112</td><td>WOOD_UPHOLSTERY</td><td>TA-S112.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa Curved</td><td>TA-S440</td><td>UPHOLSTERY</td><td>TA-S440.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa Half Back Left</td><td>TA-S423-L</td><td>UPHOLSTERY</td><td>TA-S423-L.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa Half Back Right</td><td>TA-S423-R</td><td>UPHOLSTERY</td><td>TA-S423-R.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa Half Back Small Left</td><td>TA-S422-L</td><td>UPHOLSTERY</td><td>TA-S422-L.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa Half Back Small Right</td><td>TA-S422-R</td><td>UPHOLSTERY</td><td>TA-S422-R.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa Left</td><td>TA-S420-L</td><td>UPHOLSTERY</td><td>TA-S420-L.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa One-Seater</td><td>TA-S410-L</td><td>UPHOLSTERY</td><td>TA-S410-L.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa One-Seater Small</td><td>TA-S410-S</td><td>UPHOLSTERY</td><td>TA-S410-S.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa One-Seater Swivel</td><td>TA-S411-L</td><td>UPHOLSTERY</td><td>TA-S411-L.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa One-Seater Swivel Small</td><td>TA-S411-S</td><td>UPHOLSTERY</td><td>TA-S411-S.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa Right</td><td>TA-S420-R</td><td>UPHOLSTERY</td><td>TA-S420-R.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa Small Left</td><td>TA-S421-L</td><td>UPHOLSTERY</td><td>TA-S421-L.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Sofa Small Right</td><td>TA-S421-R</td><td>UPHOLSTERY</td><td>TA-S421-R.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Taylor</td><td>Taylor Valet</td><td>TA-V110</td><td>WOOD</td><td>TA-V110.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Teddy</td><td>Teddy Fold Lounge Chair</td><td>WG-S120</td><td>WOOD_UPHOLSTERY</td><td>WG-S120.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Teddy</td><td>Teddy Fold Ottoman</td><td>WG-S510</td><td>WOOD_UPHOLSTERY</td><td>WG-S510.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Teddy</td><td>Teddy Lounge Chair</td><td>WG-S110</td><td>WOOD_UPHOLSTERY</td><td>WG-S110.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Timothy</td><td>Timothy Dining Armchair</td><td>TI-S211</td><td>WOOD_UPHOLSTERY</td><td>TI-S211.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Timothy</td><td>Timothy Dining Table W2100</td><td>TI-T410-2100</td><td>WOOD</td><td>TI-T410-2100.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Timothy</td><td>Timothy Dining Table W2400</td><td>TI-T410-2400</td><td>WOOD</td><td>TI-T410-2400.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Bar Chair</td><td>UT-S310-760</td><td>WOOD_UPHOLSTERY</td><td>UT-S310-760.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Bar Stool</td><td>UT-S610-760</td><td>WOOD_UPHOLSTERY</td><td>UT-S610-760.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Cafe Table Bar</td><td>UT-T310-1050</td><td>WOOD</td><td>UT-T310-1050.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Cafe Table Counter</td><td>UT-T310-900</td><td>WOOD</td><td>UT-T310-900.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Counter Chair</td><td>UT-S310-610</td><td>WOOD_UPHOLSTERY</td><td>UT-S310-610.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Counter Stool</td><td>UT-S610-610</td><td>WOOD_UPHOLSTERY</td><td>UT-S610-610.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Daybed</td><td>UT-B110</td><td>WOOD_UPHOLSTERY</td><td>UT-B110.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Dining Armchair High Back</td><td>UT-S221</td><td>WOOD_UPHOLSTERY</td><td>UT-S221.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Dining Armchair Upholstered</td><td>UT-S211-UP</td><td>WOOD_UPHOLSTERY</td><td>UT-S211-UP.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Dining Armchair Wood</td><td>UT-S211-WD</td><td>WOOD_UPHOLSTERY</td><td>UT-S211-WD.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Dining Chair High Back</td><td>UT-S220</td><td>WOOD_UPHOLSTERY</td><td>UT-S220.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Dining Chair Upholstered</td><td>UT-S210-UP</td><td>WOOD_UPHOLSTERY</td><td>UT-S210-UP.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Dining Chair Wood</td><td>UT-S210-WD</td><td>WOOD_UPHOLSTERY</td><td>UT-S210-WD.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Dining Table W1800</td><td>UT-T410-1800</td><td>WOOD</td><td>UT-T410-1800.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Dining Table W2100</td><td>UT-T410-2100</td><td>WOOD</td><td>UT-T410-2100.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Lounge Chair</td><td>UT-S111</td><td>WOOD_UPHOLSTERY</td><td>UT-S111.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Lounge Chair Full Back</td><td>UT-S111-F</td><td>WOOD_UPHOLSTERY</td><td>UT-S111-F.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Lounge Chair Half Back</td><td>UT-S111-H</td><td>WOOD_UPHOLSTERY</td><td>UT-S111-H.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Mirror Large</td><td>UT-M120-L</td><td>WOOD</td><td>UT-M120-L.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Mirror Round Large</td><td>UT-M110-L</td><td>WOOD</td><td>UT-M110-L.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Mirror Round Small</td><td>UT-M110-S</td><td>WOOD</td><td>UT-M110-S.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Mirror Small</td><td>UT-M120-S</td><td>WOOD</td><td>UT-M120-S.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Sofa Two-Seater</td><td>UT-S121</td><td>WOOD_UPHOLSTERY</td><td>UT-S121.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Sofa Two-Seater Full Back</td><td>UT-S121-F</td><td>WOOD_UPHOLSTERY</td><td>UT-S121-F.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Utility</td><td>Utility Stool</td><td>UT-S610-460</td><td>WOOD_UPHOLSTERY</td><td>UT-S610-460.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Valet</td><td>Valet</td><td>VA-V110</td><td>WOOD</td><td>VA-V110.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Available in saddle leather only. Oak pricing upon request. Finish: Saddle Leather Brown (standard, not coded)</td></tr>
+<tr><td>Valet</td><td>Valet Bar Cart</td><td>VA-CA110</td><td>WOOD</td><td>VA-CA110.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Available in saddle leather only. Oak pricing upon request. Finish: Saddle Leather Brown (standard, not coded)</td></tr>
+<tr><td>Valet</td><td>Valet Bench</td><td>VA-S610</td><td>WOOD</td><td>VA-S610.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Available in saddle leather only. Oak pricing upon request. Finish: Saddle Leather Brown (standard, not coded)</td></tr>
+<tr><td>Valet</td><td>Valet Club Chair</td><td>VA-S411</td><td>UPHOLSTERY</td><td>VA-S411.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Valet</td><td>Valet Coffee Table</td><td>VA-T210</td><td>WOOD</td><td>VA-T210.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Available in saddle leather only. Oak pricing upon request. Finish: Saddle Leather Brown (standard, not coded)</td></tr>
+<tr><td>Valet</td><td>Valet Desk Shelf</td><td>VA-SF150</td><td>WOOD</td><td>VA-SF150.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Oak pricing upon request.</td></tr>
+<tr><td>Valet</td><td>Valet Display Shelf &amp; Magazine Rack</td><td>VA-SF130</td><td>WOOD</td><td>VA-SF130.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Oak pricing upon request.</td></tr>
+<tr><td>Valet</td><td>Valet HIFI Console</td><td>VA-SF120</td><td>WOOD</td><td>VA-SF120.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Oak pricing upon request.</td></tr>
+<tr><td>Valet</td><td>Valet Lounge Chair</td><td>VA-S111</td><td>MISC</td><td>VA-S111.001</td><td></td><td></td><td>1</td><td>Available in saddle leather only. Finish: Saddle Leather Brown (standard, not coded)</td></tr>
+<tr><td>Valet</td><td>Valet Magazine Rack</td><td>VA-SF110</td><td>WOOD</td><td>VA-SF110.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Available in saddle leather only. Oak pricing upon request. Finish: Saddle Leather Brown (standard, not coded)</td></tr>
+<tr><td>Valet</td><td>Valet Mixology Shelf</td><td>VA-SF140</td><td>WOOD</td><td>VA-SF140.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Available in saddle leather only. Oak pricing upon request. Finish: Saddle Leather Brown (standard, not coded)</td></tr>
+<tr><td>Valet</td><td>Valet Shelf</td><td>VA-SF160</td><td>WOOD</td><td>VA-SF160.{WOOD}.001</td><td>WN, WS</td><td></td><td>2</td><td>Oak pricing upon request.</td></tr>
+<tr><td>Valet</td><td>Valet Sofa</td><td>VA-S421</td><td>UPHOLSTERY</td><td>VA-S421.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Villon</td><td>Villon Dining Table Round</td><td>BR-T430-R760-WD</td><td>WOOD</td><td>BR-T430-R760-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Villon</td><td>Villon Dining Table Square</td><td>BR-T430-S760-WD</td><td>WOOD</td><td>BR-T430-S760-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Wohlert</td><td>Wohlert Bar Chair</td><td>VW-S310</td><td>WOOD</td><td>VW-S310.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Wohlert</td><td>Wohlert Church Chair</td><td>VW-S240</td><td>WOOD</td><td>VW-S240.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>CORD</td><td>14</td><td>Paper cord seat.</td></tr>
+<tr><td>Wohlert</td><td>Wohlert Louisiana Chair</td><td>VW-S220</td><td>WOOD_UPHOLSTERY</td><td>VW-S220.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Wohlert</td><td>Wohlert Louisiana Side Table</td><td>VW-T110</td><td>WOOD</td><td>VW-T110.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Wohlert</td><td>Wohlert Louisiana Stool</td><td>VW-S620</td><td>WOOD_UPHOLSTERY</td><td>VW-S620.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>UPH</td><td>1,428</td><td></td></tr>
+<tr><td>Wohlert</td><td>Wohlert Piano Chair</td><td>VW-S210-WD</td><td>WOOD</td><td>VW-S210-WD.{WOOD}.001</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td></td><td>7</td><td></td></tr>
+<tr><td>Wohlert</td><td>Wohlert Triangle Chair</td><td>VW-S110</td><td>WOOD</td><td>VW-S110.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Available in saddle leather only.</td></tr>
+<tr><td>Wohlert</td><td>Wohlert Triangle Ottoman</td><td>VW-S510</td><td>WOOD</td><td>VW-S510.{WOOD}.{MATERIAL}</td><td>all (WN, WS, ON, OBL, OB, OG, OD)</td><td>SADDLE</td><td>21</td><td>Available in saddle leather only.</td></tr>
+<tr><td>Ynez</td><td>Ynez Ottoman</td><td>YN-S510</td><td>UPHOLSTERY</td><td>YN-S510.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Ynez</td><td>Ynez Sofa One-Seater</td><td>YN-S410</td><td>UPHOLSTERY</td><td>YN-S410.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+<tr><td>Ynez</td><td>Ynez Sofa Two-Seater</td><td>YN-S420</td><td>UPHOLSTERY</td><td>YN-S420.{MATERIAL}</td><td></td><td>UPH</td><td>204</td><td></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="retired">Retired materials</h2>
+<p>No longer offered; a SKU using one of these codes is not valid.</p>
+<table>
+<thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Date retired</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>CL3011</td><td>Bellagio 2 Charcoal 4502</td><td>Leather</td><td>2026-10-23</td><td>Not on stellarworks.com materials page</td></tr>
+<tr><td>PF5102</td><td>Keiga 0142</td><td>Fabric</td><td>2026-10-23</td><td>Not on stellarworks.com materials page</td></tr>
+<tr><td>PF5099</td><td>Keiga 0982</td><td>Fabric</td><td>2026-10-23</td><td>Not on stellarworks.com materials page</td></tr>
+<tr><td>BF6101</td><td>Sunhill Greenberyl SH-30</td><td>Fabric</td><td>2026-10-23</td><td>Not on stellarworks.com materials page</td></tr>
+<tr><td>BF6100</td><td>Sunhill Kashimir SH-12</td><td>Fabric</td><td>2026-10-23</td><td>Not on stellarworks.com materials page</td></tr>
+<tr><td>AF5062</td><td>Divina Melange 3 0427</td><td>Fabric</td><td>not given</td><td>not given</td></tr>
+<tr><td>BF6098</td><td>Sunhill Pearl SH-33</td><td>Fabric</td><td>2026-10-23</td><td>Not on stellarworks.com materials page</td></tr>
+<tr><td>BF6001</td><td>Melange Nap 0111</td><td>Fabric</td><td>not given</td><td>not given</td></tr>
+<tr><td>BF6135</td><td>Melange Nap 0691</td><td>Fabric</td><td>not given</td><td>not given</td></tr>
+<tr><td>BF6120</td><td>Melange Nap 0991</td><td>Fabric</td><td>not given</td><td>not given</td></tr>
+</tbody>
+</table>
+</body>
+</html>

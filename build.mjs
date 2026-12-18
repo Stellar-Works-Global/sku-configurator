@@ -1,6 +1,7 @@
 // Builds the GitHub Pages site for the SKU Configurator.
 //
-// Open (no password; the site is the app itself, readable by people and by Claude):
+// Open (no password; the site is the app itself). Also writes, from src/data.js, the text versions
+// that readers without JavaScript need (sku-data.json, CSVs, sku-codes.html, sku-*.md, llms.txt):
 //   node build.mjs --open "../SKU Configurator.html" index.html
 // Password-protected (the whole app is encrypted with AES-256-GCM, key from
 // PBKDF2-SHA256, so the public repo only holds ciphertext):
@@ -9,6 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webcrypto as crypto } from "node:crypto";
+import { execFileSync } from "node:child_process";
 
 const args = process.argv.slice(2);
 const open = args[0] === "--open";
@@ -36,6 +38,10 @@ if (open) {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, page);
   console.log(`Wrote ${out} (${(page.length / 1024).toFixed(0)} KB, no password)`);
+  // Text versions of the same data for readers that can't run JavaScript: sku-data.json, CSVs,
+  // sku-codes.html, the sku-*.md reference and llms.txt, all next to index.html
+  const here = dirname(fileURLToPath(import.meta.url));
+  execFileSync(process.execPath, [join(here, "gen-reference.js"), join(here, "src/template.html"), join(here, "src/data.js"), dirname(out)], { stdio: "inherit" });
   process.exit(0);
 }
 

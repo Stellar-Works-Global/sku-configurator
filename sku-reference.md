@@ -5,7 +5,7 @@ can work out any SKU without running the interactive configurator at https://ste
 This page has the rules and the material sets; the product and material tables are on the linked pages listed under
 "Reference pages" at the end (each page is short enough to read in one go).
 
-- Source: Master SKU List.xlsx (saved 2026-12-07). The configurator and these pages are generated from it; together
+- Source: Master SKU List.xlsx (saved Dec 7 2026). The configurator and these pages are generated from it; together
   they match every SKU on its "Master SKU List" tab.
 - 357 products, 229 materials, 7 wood finishes, 236,714 valid SKUs.
 
@@ -111,3 +111,12 @@ Read the page that holds what you need; each one is complete on its own.
 - [Materials](https://stellar-works-global.github.io/sku-configurator/sku-materials.md): all 229 materials with code, name, type, grade, price grade, collection restriction and material sets; plus retired materials
 - [Products 1 of 2: Alva to Risom](https://stellar-works-global.github.io/sku-configurator/sku-products-1.md): 241 products, collections Alva to Risom: base SKU, SKU pattern, allowed woods, material set, number of valid SKUs, price list note
 - [Products 2 of 2: Seiton to Ynez](https://stellar-works-global.github.io/sku-configurator/sku-products-2.md): 116 products, collections Seiton to Ynez: base SKU, SKU pattern, allowed woods, material set, number of valid SKUs, price list note
+
+The same data in other formats:
+- [sku-codes.html](https://stellar-works-global.github.io/sku-configurator/sku-codes.html): every table as plain HTML (no JavaScript), how a SKU is built, and worked examples
+- [sku-data.json](https://stellar-works-global.github.io/sku-configurator/sku-data.json): products, materials, woods and retired materials plus a rules object explaining how a SKU is assembled
+- [products.csv](https://stellar-works-global.github.io/sku-configurator/products.csv): one row per product: base SKU, SKU pattern, allowed woods, material set, seat-bottom options, valid SKU count
+- [materials.csv](https://stellar-works-global.github.io/sku-configurator/materials.csv): one row per material: code, name, type, grade, price grade, collection restriction, material sets
+- [material-sets.csv](https://stellar-works-global.github.io/sku-configurator/material-sets.csv): one row per material set and code
+- [woods.csv](https://stellar-works-global.github.io/sku-configurator/woods.csv): wood codes and names
+- [retired.csv](https://stellar-works-global.github.io/sku-configurator/retired.csv): retired material codes
