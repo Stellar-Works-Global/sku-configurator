@@ -48,11 +48,7 @@ Examples:
 
 ## How to check (decode) a SKU
 
-Split it on "." and match the first segment to a base SKU in the Products pages (for Journey, a base ending in
-CV1–3 or LE1–3). Then check each remaining segment against that product's Pattern: a wood code from its Woods column,
-a material code from its Material set, or `.001`. A SKU using a code listed under Retired materials (on the Materials page) is not valid.
-Some material codes contain a dot themselves (BM.001, VM.001): treat each as one code, so `BU-T110-500.BM.001` is
-base `BU-T110-500` plus material `BM.001`, not a material "BM" with a `.001` ending.
+Take the text before the first '.' and find the product whose base SKU equals it exactly (for Journey: the base SKU with the part after its last '-' replaced by one of its seat-bottom codes, e.g. JN-S211-CV2). Never match on a prefix: AR-S430 and AR-S430-L are different products. The rest must follow that product's Pattern: a wood code from its Woods column (ALL = every wood code), then a code from its Material set, or 001. BM.001 and VM.001 contain a dot and count as one code: BU-T110-560.BM.001 is base BU-T110-560 plus material BM.001. A SKU that uses a code from the retired materials table is not valid.
 Material sets with similar names are different sets: use the product's own set exactly (UPH and UPH+QT are not the same).
 
 ## Special cases
@@ -62,10 +58,7 @@ Material sets with similar names are different sets: use the product's own set e
 - **Journey**: the seat bottom (canvas CV1–3 or saddle leather LE1–3) replaces the end of the base SKU, and the last
   segment is the seat cushion, chosen from the Material set like any upholstery. The price list notes ("Seat back and
   bottom in canvas only" / "in saddle leather only") describe the seat back and bottom, not the cushion.
-- **Valet**: the saddle-leather Valet pieces come in one standard leather (Saddle Leather Brown) that is not coded in the
-  SKU, so they end in `.001` (e.g. `VA-CA110.WN.001`, `VA-S111.001`). No other leather colour is offered on them, and
-  adding a saddle leather code makes the SKU invalid. Valet's upholstered pieces (Valet Club Chair, Valet Sofa) take a normal
-  upholstery code like any other upholstered product.
+- **Valet**: Valet: Valet, Bar Cart, Bench, Coffee Table, Lounge Chair, Magazine Rack, Mixology Shelf: these come in one standard finish (Saddle Leather Brown) that is not coded in the SKU, so they end in .001 and adding a material code makes the SKU invalid. Valet: Desk Shelf, Display Shelf & Magazine Rack, HIFI Console, Shelf are wood-only and also end in .001. Valet: Club Chair, Sofa take a material from their set (UPH) like any upholstered product.
 - **Freja leather / woven leather and Wohlert Triangle**: saddle leather colour is the last segment (SD4001 black,
   SD4002 nude, SD4003 brown). **Freja paper cord and Wohlert Church Chair**: paper cord colour is the last segment
   (PR001 natural, PR002 black).
@@ -97,7 +90,7 @@ Material sets with similar names are different sets: use the product's own set e
 | STONE | Standard stone (marbles; not travertine, not collection-only stone) | 9 codes: AM1006, BM1002, AM1003, BM1001, BM1003, AM1005, AM1001, AM1004, AM1002 |
 | FAB | Fabric-type materials only (no collection-only ones), plus COM (CO) | 174 codes: CF7099, CF7102, CF7100, CF7101, AF5080, AF5081, AF5082, AF5083, CF7054, CF7038, CF7053, PF5067, PF5086, PF5087, CO, AF5002, AF5003, AF5061, CF7021, CF7022, CF7024, CF7023, CF7095, CF7097, CF7096, CF7098, CF7077, CF7074, CF7075, CF7073, CF7078, CF7076, PF5088, PF5091, PF5089, PF5090, BF6066, BF6041, BF6046, BF6043, BF6042, BF6054, BF6005, BF6007, BF6112, BF6106, CF7004, CF7006, CF7003, CF7005, CF7007, CF7008, CF7009, CF7010, BF6121, BF6016, BF6015, BF6113, CF7103, CF7106, CF7105, CF7104, BF6088, BF6089, BF6090, BF6091, AF5076, AF5077, AF5078, AF5079, BF6128, BF6129, BF6131, BF6130, BF6020, BF6110, BF6023, BF6060, CF7011, CF7012, CF7013, CF7014, AF5069, AF5070, AF5068, AF5071, AF5010, AF5011, AF5012, AF5013, BF6103, BF6134, BF6099, BF6132, BF6102, BF6116, CF7108, CF7109, CF7110, CF7111, CF7112, CF7107, CF7058, CF7079, CF7081, CF7080, AF5075, AF5074, AF5072, AF5073, AF1000, AF1001, AF1002, AF1003, AF1004, AF1005, AF1006, AF1007, AF1008, AF1009, AF1010, AF1011, AF1012, AF1013, AF1014, AF1015, AF1016, AF1017, AF1018, AF1019, AF1020, AF1021, AF1022, AF1023, AF1024, AF1025, AF1026, AF1027, AF1028, AF1029, AF1030, AF1031, AF1032, AF1033, AF1034, AF1035, AF1036, AF1037, AF1038, AF1039, AF1040, AF1041, AF1042, AF1043, AF1044, AF1045, AF1046, AF1047, AF1048, AF1049, AF1050, AF1051, AF1052, AF1053, AF1054, AF1055, AF1056, AF1057, AF1058, AF1059, AF1060, AF1061, AF1062, AF1063 |
 | TRAV | Travertine only | 2 codes: TR002, TR001 |
-| STONE-BUND | BUND-only stone | 2 codes: BM.001, VM.001 |
+| STONE-BUND | Bund-only stone | 2 codes: BM.001, VM.001 |
 | SADDLE | Saddle leather only | 3 codes: SD4001, SD4003, SD4002 |
 | CORD | Paper cord only | 2 codes: PR002, PR001 |
 | LEA | Leather-type materials only (not saddle leather, no collection-only ones), plus COM (CO) | 31 codes: CL3010, CL3012, CL3013, CL3014, CO, BL2003, BL2002, BL2001, BL2004, BL2007, BL2006, BL2005, BL2008, AL1001, AL1004, AL1002, AL1003, PL8001, PL8002, PL8003, PL8004, PL8005, PL8006, AL1013, AL1011, AL1012, AL1010, BL2032, BL2033, BL2034, BL2031 |

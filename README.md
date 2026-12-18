@@ -4,8 +4,8 @@ Internal tool for building and checking Stellar Works product SKUs.
 
 The live site is open (no password): https://stellar-works-global.github.io/sku-configurator/
 Its HTML pages carry a `noindex` tag to keep them out of search results. The data files (JSON, CSV,
-Markdown, `llms.txt`) can't carry that tag, and the GitHub repository is public, so they rely on not being
-linked from public pages.
+Markdown, `llms.txt`) can't carry that tag. They're linked from `index.html` (marked `nofollow`) and visible
+in the public GitHub repository, so search engines may still find them. Nothing in them is sensitive.
 
 The configurator needs a browser that runs JavaScript, so every build also writes the same data for
 readers that can't run it (AI assistants, Claude in Excel, other tools). `index.html` links to these in plain
@@ -24,8 +24,11 @@ instead. The generator fails the build if any of those shorter files (`sku-refer
 `sku-products-*.md`, `woods.csv`, `materials.csv`, `material-sets.csv`, `retired.csv`) grows past 30,000
 characters.
 
-All rule text in these files (which products use which material set, the special cases, the worked examples)
-is generated from `src/data.js` and the configurator's own SKU engine, so it changes with the data.
+The tables and nearly all rule text in these files (which products use which material set, the special cases,
+the worked examples, how to check a SKU) are generated from `src/data.js` and the configurator's own SKU engine,
+so they change with the data. The few hand-written sentences in `sku-reference.md` (seat-bottom, saddle leather
+and paper cord colours, Bund and Atelier stone, QT's fabric) are checked at build time: every SKU and code they
+quote must still exist, or the build stops.
 
 ## Updating the site
 
@@ -43,8 +46,8 @@ is generated from `src/data.js` and the configurator's own SKU engine, so it cha
    ```
 
    This first writes every data file listed above from `src/data.js` (through `gen-reference.js`), then
-   `index.html`. It stops without writing anything if the app file wasn't assembled from the current `src/`,
-   or if any worked example or file check fails.
+   `index.html`. It stops without writing anything if anything in `src/` changed after the app file was
+   assembled (`assemble.py` stamps the app with a hash of `src/`), or if any worked example or file check fails.
 
 3. Publish from a clone of the repository (`gh repo clone Stellar-Works-Global/sku-configurator`):
    copy in `index.html`, `llms.txt`, `sku-codes.html`, `sku-data.json`, the five CSVs, every `sku-*.md`,

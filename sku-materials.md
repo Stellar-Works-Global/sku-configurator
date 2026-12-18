@@ -1,7 +1,7 @@
 # Stellar Works SKU reference: materials
 
 Part of the Stellar Works SKU reference (https://stellar-works-global.github.io/sku-configurator/sku-reference.md), which explains how SKUs are built.
-Material sets and which products use them are on that main page; the "In sets" column here says which sets each code is in.
+Material sets and their codes are on that main page; which set each product uses is in the Material set column of the Products pages. The "In sets" column here says which sets each code is in.
 
 ## Materials
 

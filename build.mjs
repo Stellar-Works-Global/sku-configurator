@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { webcrypto as crypto } from "node:crypto";
+import { webcrypto as crypto, createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 
 const args = process.argv.slice(2);
@@ -36,13 +36,13 @@ let app = readFileSync(src, "utf8").replace(/^<meta charset="utf-8">\s*/, "");
 const DATA_FILES = ["sku-data.json", "sku-codes.html", "products.csv", "materials.csv", "material-sets.csv", "woods.csv", "retired.csv", "sku-reference.md", "sku-materials.md", "llms.txt"];
 
 if (open) {
-  // The data files are generated from src/, so the app must have been assembled from the same src/ (assemble.py
-  // inlines src/data.js and the template's engine verbatim). Otherwise the page and the data files would disagree.
-  const data = readFileSync(join(here, "src/data.js"), "utf8");
-  const template = readFileSync(join(here, "src/template.html"), "utf8");
-  const engine = template.slice(template.indexOf("// ===== ENGINE START"), template.indexOf("// ===== ENGINE END"));
-  if (!app.includes(data) || !engine || !app.includes(engine)) {
-    console.error(`${src} was not assembled from the current src/data.js and src/template.html. Run assemble.py first.`);
+  // The data files are generated from src/, so the app must have been assembled from the same src/. assemble.py
+  // stamps the app with a hash of src/template.html, src/data.js and src/brand-style.html; any change since then
+  // would make the page and the data files disagree.
+  const srcHash = createHash("sha256");
+  ["src/template.html", "src/data.js", "src/brand-style.html"].forEach((f, i) => { if (i) srcHash.update("\0"); srcHash.update(readFileSync(join(here, f))); });
+  if (!app.includes(`<!-- src-sha256: ${srcHash.digest("hex")} -->`)) {
+    console.error(`${src} was not assembled from the current src/ (template, data or brand style changed since). Run assemble.py first.`);
     process.exit(1);
   }
   // Text versions of the same data for readers that can't run JavaScript: sku-data.json, CSVs, sku-codes.html,

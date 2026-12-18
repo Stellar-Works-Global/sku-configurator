@@ -5,7 +5,7 @@
 //   sku-data.json                                            all tables plus a "rules" object
 //   products.csv, materials.csv, woods.csv, retired.csv, material-sets.csv
 //   llms.txt                                                 index of the above
-// build.mjs --open runs this after writing index.html, so every deploy regenerates them.
+// build.mjs --open runs this before writing index.html, so every deploy regenerates them.
 //
 // Usage: node gen-reference.js src/template.html src/data.js <out-dir> ["<workbook saved date>"]
 //   (the date defaults to the one in the template's DATA_LABEL)
@@ -42,10 +42,11 @@ const SET_NAMES = {
   "SADDLE LEATHER": ["SADDLE", "Saddle leather only"],
   "PAPER CORD": ["CORD", "Paper cord only"],
 };
+const collName = k => (MATERIALS.find(m => m.collection_only && up(m.collection_only) === k) || {}).collection_only || (PRODUCTS.find(p => up(p.collection) === k) || {}).collection || k;
 function setFor(kind) {
   if (SET_NAMES[kind]) return SET_NAMES[kind];
-  if (kind.startsWith("A:")) return ["UPH+" + kind.slice(2), `Standard upholstery (UPH) plus the ${kind.slice(2)}-only materials`];
-  if (kind.startsWith("S:")) return ["STONE-" + kind.slice(2), `${kind.slice(2)}-only stone`];
+  if (kind.startsWith("A:")) return ["UPH+" + kind.slice(2), `Standard upholstery (UPH) plus the ${collName(kind.slice(2))}-only materials`];
+  if (kind.startsWith("S:")) return ["STONE-" + kind.slice(2), `${collName(kind.slice(2))}-only stone`];
   return [kind.replace(/\s+/g, "-"), `Materials whose name or type matches "${kind}"`];
 }
 const sets = new Map(); // id -> {desc, codes}
@@ -177,7 +178,7 @@ function getSeatCollections(m) {
 const materialsPage = `# Stellar Works SKU reference: materials
 
 Part of the Stellar Works SKU reference (${SITE}sku-reference.md), which explains how SKUs are built.
-Material sets and which products use them are on that main page; the "In sets" column here says which sets each code is in.
+Material sets and their codes are on that main page; which set each product uses is in the Material set column of the Products pages. The "In sets" column here says which sets each code is in.
 
 ## Materials
 
@@ -270,10 +271,8 @@ ${examples.join("\n")}
 
 ## How to check (decode) a SKU
 
-Split it on "." and match the first segment to a base SKU in the Products pages (for Journey, a base ending in
-CV1–3 or LE1–3). Then check each remaining segment against that product's Pattern: a wood code from its Woods column,
-a material code from its Material set, or \`.001\`. A SKU using a code listed under Retired materials (on the Materials page) is not valid.
-${dottedNote()}Material sets with similar names are different sets: use the product's own set exactly (UPH and UPH+QT are not the same).
+@@HOW_TO_CHECK@@
+Material sets with similar names are different sets: use the product's own set exactly (UPH and UPH+QT are not the same).
 
 ## Special cases
 
@@ -282,10 +281,7 @@ ${dottedNote()}Material sets with similar names are different sets: use the prod
 - **Journey**: the seat bottom (canvas CV1–3 or saddle leather LE1–3) replaces the end of the base SKU, and the last
   segment is the seat cushion, chosen from the Material set like any upholstery. The price list notes ("Seat back and
   bottom in canvas only" / "in saddle leather only") describe the seat back and bottom, not the cushion.
-- **Valet**: the saddle-leather Valet pieces come in one standard leather (${valetFinish()}) that is not coded in the
-  SKU, so they end in \`.001\` (e.g. \`VA-CA110.WN.001\`, \`VA-S111.001\`). No other leather colour is offered on them, and
-  adding a saddle leather code makes the SKU invalid. Valet's upholstered pieces (Valet Club Chair, Valet Sofa) take a normal
-  upholstery code like any other upholstered product.
+@@VALET@@
 - **Freja leather / woven leather and Wohlert Triangle**: saddle leather colour is the last segment (SD4001 black,
   SD4002 nude, SD4003 brown). **Freja paper cord and Wohlert Church Chair**: paper cord colour is the last segment
   (PR001 natural, PR002 black).
@@ -333,6 +329,21 @@ const rawMaterial = new Map(MATERIAL_ROWS.map(r => [String(r["Material Code"] ||
 const rawWood = new Map(WOOD_ROWS.map(r => [String(r.Wood_Code || "").trim(), r]));
 const seatFor = m => [...new Set(PRODUCTS.filter(p => getConfig(p).seats.some(o => o.code === m.code)).map(p => p.collection))];
 
+function skuNote(r) {
+  const note = cleanNote(r.p.note);
+  const m = note.match(/(\w+) pricing upon request/i);
+  if (!m) return "";
+  const word = m[1].toLowerCase();
+  const offered = [...r.cfg.woods.filter(w => w.name.toLowerCase().includes(word)), ...r.cfg.materials.filter(x => x.code !== "CO" && x.type.toLowerCase() === word)];
+  if (r.cfg.seats.length) {
+    if (!offered.length) throw new Error(`${r.p.base_sku}: seat-bottom note no longer matches the cushion set`);
+    const sku = fullSku(r.p, r.cfg.seats[0], r.cfg.woods[0] || null, offered.find(x => x.type));
+    if (!skuIndex().has(up(sku))) throw new Error(`sku_note example ${sku} is not valid`);
+    return `The price list note is about the seat back and bottom (seat_bottom_options), not the cushion: the last segment takes any code in material_set, including ${word}, e.g. ${sku}.`;
+  }
+  if (offered.length) throw new Error(`${r.p.base_sku}: note "${note}" says ${word} is on request, but it has SKUs (${offered.map(x => x.code).join(", ")})`);
+  return `${m[1]} is quoted on request and has no SKU; allowed_woods and material_set list every option that has one.`;
+}
 const productRecords = productRows.map(r => ({
   collection: r.p.collection,
   product: r.p.name,
@@ -349,6 +360,7 @@ const productRecords = productRows.map(r => ({
   material_filter: r.p.material_filter,
   wood_filter: r.p.wood_filter,
   price_list_note: cleanNote(r.p.note),
+  sku_note: skuNote(r),
 }));
 const materialRecords = MATERIALS.map(m => ({
   code: m.code,
@@ -476,8 +488,10 @@ const valetLike = (() => {
   if (!fixedRows.length) return "";
   const colls = new Set(fixedRows.map(r => r.p.collection));
   const others = productRows.filter(r => colls.has(r.p.collection) && !r.cfg.fixed);
+  const woodOnly = others.filter(r => r.setId === "—"), withSet = others.filter(r => r.setId !== "—");
   return `${groupNames(fixedRows.map(r => r.p))}: these come in one standard finish (${[...new Set(fixedRows.map(r => r.cfg.fixed))].join(", ")}) that is not coded in the SKU, so they end in .001 and adding a material code makes the SKU invalid.` +
-    (others.length ? ` The other ${[...colls].join(", ")} products (${groupNames(others.map(r => r.p))}) follow their own pattern like any other product.` : "");
+    (woodOnly.length ? ` ${groupNames(woodOnly.map(r => r.p))} are wood-only and also end in .001.` : "") +
+    (withSet.length ? ` ${groupNames(withSet.map(r => r.p))} take a material from their set (${[...new Set(withSet.map(r => r.setId))].join(", ")}) like any upholstered product.` : "");
 })();
 const specialCases = [
   "COM (customer's own material, also used for COL/customer's own leather): material code CO. The SKU stays .CO until the factory makes the material; keep the customer's fabric name or reference separately.",
@@ -488,6 +502,26 @@ const specialCases = [
   ...(dupNames() ? [`Some names belong to two codes: ${dupNames()}. Always take the code from the product's material set (or, for a seat bottom, from its seat-bottom codes).`] : []),
   `Materials with a blank grade: ${[grades.never ? `never graded: ${grades.never}` : "", grades.yet].filter(Boolean).join(". ")}.`,
 ];
+
+const VOCAB_MD = {pattern: "Pattern", woods: "Woods column (ALL = every wood code)", set: "Material set", seats: "its Pattern"};
+files[0][1] = files[0][1].replace("@@HOW_TO_CHECK@@", howToCheck(VOCAB_MD)).replace("@@VALET@@", valetLike ? `- **${[...new Set(fixedRows.map(r => r.p.collection))].join(", ")}**: ${valetLike}` : "");
+for (const [f, text] of files) if (text.includes("@@")) throw new Error(`${f}: unfilled placeholder`);
+// Some sentences in sku-reference.md are written by hand. Check every SKU and code they quote against the data, so a
+// data change that makes one of them wrong stops the build instead of publishing it.
+{
+  const codes = new Set([...MATERIALS.map(m => up(m.code)), ...productRows.flatMap(r => r.cfg.seats.map(s => up(s.code || s)))]);
+  const valid = skuIndex(), main = files[0][1], bad = [];
+  for (const [, tok] of main.matchAll(/`([^`\s]+)`/g)) {
+    if (/[{}]/.test(tok) || !/^[A-Z]{2}-/.test(tok)) continue;
+    if (tok.includes(".") && !valid.has(up(tok))) bad.push(`SKU ${tok}`);
+  }
+  for (const [, code, word] of main.matchAll(/\b((?:SD|PR|TR)\d{3,4})\s+(black|nude|brown|natural)\b/gi)) {
+    const m = MATERIALS.find(x => up(x.code) === up(code));
+    if (!m) bad.push(`code ${code}`); else if (!m.name.toLowerCase().includes(word.toLowerCase())) bad.push(`${code} is "${m.name}", not ${word}`);
+  }
+  for (const [, code] of main.matchAll(/\b((?:CF|BF|AF|PF|CL|BL|AL|SD|PR|TR|BM|AM|VM)[\d.]{3,6}\d)\b/g)) if (!codes.has(up(code))) bad.push(`code ${code}`);
+  if (bad.length) throw new Error(`sku-reference.md quotes codes or SKUs the data no longer has: ${[...new Set(bad)].join("; ")}`);
+}
 
 const rules = {
   format: "BASE[.WOOD][.MATERIAL] or BASE[.WOOD].001",
@@ -602,7 +636,7 @@ ${htmlTable(["Code", "Name", "Price lookup"], woodRecords.map(w => [w.code, w.na
 
 <h2 id="products">Products</h2>
 <p>Pattern: <code>{WOOD}</code> = one of the allowed woods, <code>{MATERIAL}</code> = one code from the material set${seatRows.length ? `, ${seatCodes.split(" or ").map(c => `<code>${h(`{${c}}`)}</code>`).join(" or ")} = ${h(seatCollections)} seat-bottom code` : ""}. Blank woods = no wood segment; blank material set = no material segment. Valid SKU count = how many valid SKUs the product has.</p>
-<div class="wrap">${htmlTable(["Collection", "Product", "Base SKU", "Template type", "SKU pattern", "Allowed woods", "Material set", "Valid SKU count", "Price list note"], productRecords.map(r => [r.collection, r.product, r.base_sku, r.template_type, r.sku_pattern, r.allowed_woods.length === WOODS.length ? `all (${r.allowed_woods.join(", ")})` : r.allowed_woods.join(", "), r.material_set, r.valid_sku_count.toLocaleString("en-US"), [r.price_list_note, r.standard_finish_not_in_sku ? `Finish: ${r.standard_finish_not_in_sku} (standard, not coded)` : ""].filter(Boolean).join(" ")]), 50)}</div>
+<div class="wrap">${htmlTable(["Collection", "Product", "Base SKU", "Template type", "SKU pattern", "Allowed woods", "Material set", "Valid SKU count", "Price list note"], productRecords.map(r => [r.collection, r.product, r.base_sku, r.template_type, r.sku_pattern, r.allowed_woods.length === WOODS.length ? `all (${r.allowed_woods.join(", ")})` : r.allowed_woods.join(", "), r.material_set, r.valid_sku_count.toLocaleString("en-US"), [r.price_list_note, r.standard_finish_not_in_sku ? `Finish: ${r.standard_finish_not_in_sku} (standard, not coded)` : "", r.sku_note ? `SKU note: ${r.sku_note.replace(/seat_bottom_options/g, "seat-bottom codes").replace(/material_set/g, "the material set").replace(/allowed_woods/g, "the allowed woods")}` : ""].filter(Boolean).join(" ")]), 50)}</div>
 
 <h2 id="retired">Retired materials</h2>
 <p>No longer offered; a SKU using one of these codes is not valid.</p>
